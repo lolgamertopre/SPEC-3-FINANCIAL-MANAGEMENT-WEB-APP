@@ -134,7 +134,7 @@ export async function initDatabaseDefaults() {
         db.categories.toArray(),
     ]);
 
-    // 1. Seed or update client profile
+        // 1. Seed or update client profile
     const existingClient = await db.clients.get('client_1');
     if (!existingClient) {
         await db.clients.put({
