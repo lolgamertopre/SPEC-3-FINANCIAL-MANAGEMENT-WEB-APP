@@ -6,7 +6,7 @@
 const API_BASE = '/api';
 
 /**
- * check is backend or api is ok
+ * check is backend or api is ok to connect to server and end points of client FRRRRRR
  */
 export async function checkApiHealth() {
     const start = performance.now();
