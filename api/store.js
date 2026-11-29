@@ -278,66 +278,7 @@ class ServerStore {
         return data.expenses[idx];
     }
 
-    // --- INCOMES ---
-    getIncomes() {
-        const data = this.read();
-        return (data.incomes || []).filter((i) => !i.isDeleted);
-    }
 
-    addIncome(item) {
-        const data = this.read();
-        const newIncome = {
-            income_id: item.income_id || Date.now(),
-            client_id: item.client_id || 'client_1',
-            source: item.source || 'Salary',
-            amount: Number(item.amount) || 0,
-            date: item.date || new Date().toISOString(),
-            description: item.description || '',
-            isDeleted: 0,
-            syncStatus: 'synced',
-            updatedAt: new Date().toISOString(),
-        };
-        data.incomes = data.incomes || [];
-        const idx = data.incomes.findIndex((i) => String(i.income_id) === String(newIncome.income_id));
-        if (idx >= 0) {
-            data.incomes[idx] = newIncome;
-        } else {
-            data.incomes.unshift(newIncome);
-        }
-        this.logAudit('INCOME_ADDED_API', newIncome);
-        this.write(data);
-        return newIncome;
-    }
-
-    updateIncome(id, updates) {
-        const data = this.read();
-        data.incomes = data.incomes || [];
-        const idx = data.incomes.findIndex((i) => String(i.income_id) === String(id));
-        if (idx === -1) return null;
-        data.incomes[idx] = {
-            ...data.incomes[idx],
-            ...updates,
-            amount: updates.amount !== undefined ? Number(updates.amount) : data.incomes[idx].amount,
-            updatedAt: new Date().toISOString(),
-            syncStatus: 'synced',
-        };
-        this.logAudit('INCOME_UPDATED_API', data.incomes[idx]);
-        this.write(data);
-        return data.incomes[idx];
-    }
-
-    deleteIncome(id) {
-        const data = this.read();
-        data.incomes = data.incomes || [];
-        const idx = data.incomes.findIndex((i) => String(i.income_id) === String(id));
-        if (idx === -1) return null;
-        data.incomes[idx].isDeleted = 1;
-        data.incomes[idx].deletedAt = new Date().toISOString();
-        data.incomes[idx].updatedAt = new Date().toISOString();
-        this.logAudit('INCOME_DELETED_API', { income_id: id });
-        this.write(data);
-        return data.incomes[idx];
-    }
 
     // --- SAVINGS ---
     getSavings() {
