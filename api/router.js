@@ -97,6 +97,32 @@ export async function handleApiRequest(req, res) {
             return sendJson(res, 200, syncResult);
         }
 
+        // 3. FINANCIAL SUMMARY fix validation and Get method to be able to get the income reduce syntax amount 
+        if (pathname === '/api/summary' && method === 'GET') {
+            const month = url.searchParams.get('month') || new Date().toISOString().slice(0, 7);
+            const expenses = serverStore.getExpenses();
+            const incomes = serverStore.getIncomes();
+            const savings = serverStore.getSavings();
+            const budgets = serverStore.getBudgets(month);
+
+            const totalIncome = incomes.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+            const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+            const totalSavings = savings.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+            const remainingBalance = totalIncome - totalExpenses;
+
+            return sendJson(res, 200, {
+                month,
+                totalIncome,
+                totalExpenses,
+                totalSavings,
+                remainingBalance,
+                expensesCount: expenses.length,
+                incomesCount: incomes.length,
+                savingsCount: savings.length,
+                budgetsCount: budgets.length,
+                updatedAt: new Date().toISOString(),
+            });
+        }
 
         // 4. LIVE CURRENCY EXCHANGE RATES: GET /api/rates
         if (pathname === '/api/rates' && method === 'GET') {
