@@ -265,6 +265,18 @@ class ServerStore {
         return data.expenses[idx];
     }
 
+    deleteExpense(id) {
+        const data = this.read();
+        data.expenses = data.expenses || [];
+        const idx = data.expenses.findIndex((e) => String(e.expense_id) === String(id));
+        if (idx === -1) return null;
+        data.expenses[idx].isDeleted = 1;
+        data.expenses[idx].deletedAt = new Date().toISOString();
+        data.expenses[idx].updatedAt = new Date().toISOString();
+        this.logAudit('EXPENSE_DELETED_API', { expense_id: id });
+        this.write(data);
+        return data.expenses[idx];
+    }
     // --- FIx income endpoint and record id ---
     getIncomes() {
         const data = this.read();
