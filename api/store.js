@@ -506,7 +506,7 @@ class ServerStore {
         return log;
     }
 
-    // --- BATCH 2-WAY SYNC ---
+    // --- the income upthis is date --- 
     syncBatch(payload) {
         const data = this.read();
         const incomingExpenses = payload.expenses || [];
