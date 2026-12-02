@@ -266,3 +266,37 @@ useEffect(() => {
             currentIncomes,
         };
     }, [expensesList, incomesList, savingsList, budgetsList, selectedMonth, client]);
+
+
+     // -------------------------------------------------------------
+    // Handlers: Authentication (SRS 2.2.1 & Screenshots 6 & 7)
+    // -------------------------------------------------------------
+    const handleLogin = async (e) => {
+        e?.preventDefault();
+        setLoginError("");
+        const res = await verifyClientLogin(loginUsername, loginPassword);
+        if (res.success) {
+            setClient(res.client);
+            setIsLoggedIn(true);
+            try {
+                localStorage.setItem("pocketwise_active_user", JSON.stringify(res.client));
+                localStorage.setItem("pocketwise_is_logged_in", "true");
+            } catch (err) {
+                console.error("Storage error:", err);
+            }
+        } else {
+            setLoginError("Incorrect username or password.");
+        }
+    };
+
+    const handleLogout = () => {
+        try {
+            localStorage.removeItem("pocketwise_active_user");
+            localStorage.removeItem("pocketwise_is_logged_in");
+        } catch (err) {
+            console.error("Storage error:", err);
+        }
+        setClient(null);
+        setIsLoggedIn(false);
+        setAuthView("login");
+    };
