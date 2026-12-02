@@ -205,3 +205,22 @@ useEffect(() => {
         const totalDaysInMonth = new Date(year, month, 0).getDate();
         const currentDay = year === now.getFullYear() && month === now.getMonth() + 1 ? now.getDate() : totalDaysInMonth;
         const daysRemaining = Math.max(0, totalDaysInMonth - currentDay);
+
+      
+         // Average Daily Spending
+        const dailySpend = currentDay > 0 ? totalCompletedExpenses / currentDay : 0;
+
+        // Savings Target & Goal Progress (Default Target: ₱5,000)
+        const savingsTarget = client?.monthlyTargetSavings || 5000;
+        const savingsPercent = Math.min(100, Math.round((totalSavings / savingsTarget) * 100));
+        const savingsToGo = Math.max(0, savingsTarget - totalSavings);
+
+        // Category Breakdown
+        const categorySpending = {};
+        SRS_CATEGORIES.forEach((cat) => {
+            categorySpending[cat.category_id] = 0;
+        });
+        currentExpenses.forEach((exp) => {
+            const cat = exp.category_id || "others";
+            categorySpending[cat] = (categorySpending[cat] || 0) + (Number(exp.amount) || 0);
+        });
