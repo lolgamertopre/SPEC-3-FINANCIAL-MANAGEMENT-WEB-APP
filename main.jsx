@@ -385,6 +385,7 @@ await refreshAllData();
 setShowAddModal(false);
     };
 
+<<<<<<< HEAD
 const handleDeleteConfirm = async () => {
   if (!deletingItem) return;
   if (deletingItem.expense_id) {
@@ -395,3 +396,149 @@ const handleDeleteConfirm = async () => {
   setDeletingItem(null);
   await refreshAllData();
 };
+=======
+    const handleLogout = () => {
+        try {
+            localStorage.removeItem("pocketwise_active_user");
+            localStorage.removeItem("pocketwise_is_logged_in");
+        } catch (err) {
+            console.error("Storage error:", err);
+        }
+        setClient(null);
+        setIsLoggedIn(false);
+        setAuthView("login");
+    };
+
+    // -------------------------------------------------------------
+    // Handlers: Add / Edit / Delete Transactions
+    // -------------------------------------------------------------
+    const openAddModal = (type) => {
+        setAddModalType(type);
+        setEditingItem(null);
+        setFormAmount("");
+        setFormName("");
+        setFormCategory("food");
+        setFormSource("Salary");
+        setFormDescription("");
+        setFormDate(new Date().toISOString().slice(0, 10));
+        setFormStatus("Completed");
+        setFormError("");
+        setShowAddModal(true);
+    };
+
+    const openEditModal = (item, type) => {
+        setAddModalType(type);
+        setEditingItem(item);
+        setFormAmount(String(item.amount || ""));
+        setFormName(item.name || item.source || "");
+        setFormCategory(item.category_id || "food");
+        setFormSource(item.source || "Salary");
+        setFormDescription(item.description || "");
+        setFormDate(item.date ? item.date.slice(0, 10) : new Date().toISOString().slice(0, 10));
+        setFormStatus(item.status || "Completed");
+        setFormError("");
+        setShowAddModal(true);
+    };
+
+    const handleSaveTransaction = async (e) => {
+        e?.preventDefault();
+        setFormError("");
+
+        const amountNum = parseFloat(formAmount);
+        if (isNaN(amountNum) || amountNum <= 0) {
+            setFormError("Please enter a valid amount greater than 0.");
+            return;
+        }
+
+        const dateIso = new Date(formDate).toISOString();
+
+        if (addModalType === "expense") {
+            const catObj = SRS_CATEGORIES.find((c) => c.category_id === formCategory);
+            const expenseName = formName.trim() || catObj?.category_name || "Expense";
+
+            if (editingItem) {
+                await updateExpense(editingItem.expense_id, {
+                    name: expenseName,
+                    amount: amountNum,
+                    category_id: formCategory,
+                    date: dateIso,
+                    description: formDescription.trim(),
+                    status: formStatus,
+                });
+            } else {
+                await addExpense({
+                    name: expenseName,
+                    amount: amountNum,
+                    category_id: formCategory,
+                    date: dateIso,
+                    description: formDescription.trim(),
+                    status: formStatus,
+                });
+            }
+        } else {
+            const incomeName = formName.trim() || formSource;
+
+            if (editingItem) {
+                await updateIncome(editingItem.income_id, {
+                    source: incomeName,
+                    amount: amountNum,
+                    date: dateIso,
+                    description: formDescription.trim(),
+                    status: formStatus,
+                });
+            } else {
+                await addIncome({
+                    source: incomeName,
+                    amount: amountNum,
+                    date: dateIso,
+                    description: formDescription.trim(),
+                    status: formStatus,
+                });
+            }
+        }
+
+        await refreshAllData();
+        setShowAddModal(false);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!deletingItem) return;
+        if (deletingItem.expense_id) {
+            await deleteExpense(deletingItem.expense_id);
+        } else if (deletingItem.income_id) {
+            await deleteIncome(deletingItem.income_id);
+        }
+        setDeletingItem(null);
+        await refreshAllData();
+};
+    
+ // -------------------------------------------------------------
+    // Handlers: Export CSV (SRS 4.1 & Image 8)
+    // -------------------------------------------------------------
+    const exportCSV = (type = "expense") => {
+        const items = type === "income" ? metrics.currentIncomes : metrics.currentExpenses;
+        let csv = type === "income" ? "Date,Source,Amount,Status,Description\n" : "Date,Expense Name,Category,Amount,Status,Description\n";
+
+        items.forEach((item) => {
+            const d = (item.date || "").slice(0, 10);
+            const amt = item.amount || 0;
+            const desc = `"${(item.description || "").replace(/"/g, '""')}"`;
+            const stat = item.status || "Completed";
+            if (type === "income") {
+                csv += `${d},"${item.source || ""}",${amt},${stat},${desc}\n`;
+            } else {
+                const cat = SRS_CATEGORIES.find((c) => c.category_id === item.category_id)?.category_name || item.category_id;
+                csv += `${d},"${item.name || ""}",${cat},${amt},${stat},${desc}\n`;
+            }
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", `Pocketwise_${type}_${selectedMonth}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+>>>>>>> 7e016397723d732d06f1b7f0fde7f5a617d262c7
