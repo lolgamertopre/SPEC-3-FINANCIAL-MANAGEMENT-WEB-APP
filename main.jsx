@@ -549,4 +549,28 @@ const handleDeleteConfirm = async () => {
         link.click();
         document.body.removeChild(link);
     };
+<<<<<<< HEAD
 >>>>>>> 7e016397723d732d06f1b7f0fde7f5a617d262c7
+=======
+
+
+     // -------------------------------------------------------------
+    // Navigation Label helper
+    // -------------------------------------------------------------
+    const activeTabLabel = useMemo(() => {
+        switch (activeTab) {
+            case "home":
+                return "Dashboard";
+            case "income":
+                return "Income";
+            case "expenses":
+                return "Expenses";
+            case "reports":
+                return "Reports";
+            case "settings":
+                return "Settings";
+            default:
+                return "Dashboard";
+        }
+    }, [activeTab]);
+>>>>>>> 9bb6713 (feat(nav): add tab label helper)
