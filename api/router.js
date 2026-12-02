@@ -198,94 +198,100 @@ export async function handleApiRequest(req, res) {
                 if (!updated) return sendJson(res, 404, { error: 'Expense not found' });
                 return sendJson(res, 200, updated);
             }
+            if (method === 'DELETE') {
+                const deleted = serverStore.deleteExpense(id);
+                if (!deleted) return sendJson(res, 404, { error: 'Expense not found' });
+                return sendJson(res, 200, { success: true, deletedId: id });
+            }
+        }
 
 
-            // 9. INCOMES REST CRUD: /api/incomes
-            if (pathname === '/api/incomes') {
-                if (method === 'GET') {
-                    return sendJson(res, 200, { incomes: serverStore.getIncomes() });
-                }
-                if (method === 'POST') {
-                    const body = await parseBody(req);
-                    const created = serverStore.addIncome(body);
-                    return sendJson(res, 201, created);
-                }
+        // 9. INCOMES REST CRUD: /api/incomes
+        if (pathname === '/api/incomes') {
+            if (method === 'GET') {
+                return sendJson(res, 200, { incomes: serverStore.getIncomes() });
             }
-            if (pathname.startsWith('/api/incomes/')) {
-                const id = pathname.replace('/api/incomes/', '');
-                if (method === 'PUT') {
-                    const body = await parseBody(req);
-                    const updated = serverStore.updateIncome(id, body);
-                    if (!updated) return sendJson(res, 404, { error: 'Income not found' });
-                    return sendJson(res, 200, updated);
-                }
-                if (method === 'DELETE') {
-                    const deleted = serverStore.deleteIncome(id);
-                    if (!deleted) return sendJson(res, 404, { error: 'Income not found' });
-                    return sendJson(res, 200, { success: true, deletedId: id });
-                }
+            if (method === 'POST') {
+                const body = await parseBody(req);
+                const created = serverStore.addIncome(body);
+                return sendJson(res, 201, created);
             }
+        }
+        if (pathname.startsWith('/api/incomes/')) {
+            const id = pathname.replace('/api/incomes/', '');
+            if (method === 'PUT') {
+                const body = await parseBody(req);
+                const updated = serverStore.updateIncome(id, body);
+                if (!updated) return sendJson(res, 404, { error: 'Income not found' });
+                return sendJson(res, 200, updated);
+            }
+            if (method === 'DELETE') {
+                const deleted = serverStore.deleteIncome(id);
+                if (!deleted) return sendJson(res, 404, { error: 'Income not found' });
+                return sendJson(res, 200, { success: true, deletedId: id });
+            }
+        }
 
-            // 10. SAVINGS REST CRUD: /api/savings
-            if (pathname === '/api/savings') {
-                if (method === 'GET') {
-                    return sendJson(res, 200, { savings: serverStore.getSavings() });
-                }
-                if (method === 'POST') {
-                    const body = await parseBody(req);
-                    const created = serverStore.addSavings(body);
-                    return sendJson(res, 201, created);
-                }
+        // 10. SAVINGS REST CRUD: /api/savings
+        if (pathname === '/api/savings') {
+            if (method === 'GET') {
+                return sendJson(res, 200, { savings: serverStore.getSavings() });
             }
-            if (pathname.startsWith('/api/savings/')) {
-                const id = pathname.replace('/api/savings/', '');
-                if (method === 'PUT') {
-                    const body = await parseBody(req);
-                    const updated = serverStore.updateSavings(id, body);
-                    if (!updated) return sendJson(res, 404, { error: 'Savings not found' });
-                    return sendJson(res, 200, updated);
-                }
-                if (method === 'DELETE') {
-                    const deleted = serverStore.deleteSavings(id);
-                    if (!deleted) return sendJson(res, 404, { error: 'Savings not found' });
-                    return sendJson(res, 200, { success: true, deletedId: id });
-                }
+            if (method === 'POST') {
+                const body = await parseBody(req);
+                const created = serverStore.addSavings(body);
+                return sendJson(res, 201, created);
             }
+        }
+        if (pathname.startsWith('/api/savings/')) {
+            const id = pathname.replace('/api/savings/', '');
+            if (method === 'PUT') {
+                const body = await parseBody(req);
+                const updated = serverStore.updateSavings(id, body);
+                if (!updated) return sendJson(res, 404, { error: 'Savings not found' });
+                return sendJson(res, 200, updated);
+            }
+            if (method === 'DELETE') {
+                const deleted = serverStore.deleteSavings(id);
+                if (!deleted) return sendJson(res, 404, { error: 'Savings not found' });
+                return sendJson(res, 200, { success: true, deletedId: id });
+            }
+        }
 
-            // 11. BUDGETS: /api/budgets
-            if (pathname === '/api/budgets') {
-                if (method === 'GET') {
-                    const month = url.searchParams.get('month');
-                    return sendJson(res, 200, { budgets: serverStore.getBudgets(month) });
-                }
-                if (method === 'POST') {
-                    const body = await parseBody(req);
-                    const updated = serverStore.setBudget(body.category_id, body.budget_amount, body.month);
-                    return sendJson(res, 200, updated);
-                }
+        // 11. BUDGETS: /api/budgets
+        if (pathname === '/api/budgets') {
+            if (method === 'GET') {
+                const month = url.searchParams.get('month');
+                return sendJson(res, 200, { budgets: serverStore.getBudgets(month) });
             }
+            if (method === 'POST') {
+                const body = await parseBody(req);
+                const updated = serverStore.setBudget(body.category_id, body.budget_amount, body.month);
+                return sendJson(res, 200, updated);
+            }
+        }
 
-            if (pathname === '/api/auth/profile') {
-                if (method === 'GET') {
-                    return sendJson(res, 200, { client: serverStore.getClient() });
-                }
-                if (method === 'PUT') {
-                    const body = await parseBody(req);
-                    const updated = serverStore.updateClient(body);
-                    return sendJson(res, 200, { client: updated });
-                }
+        if (pathname === '/api/auth/profile') {
+            if (method === 'GET') {
+                return sendJson(res, 200, { client: serverStore.getClient() });
             }
+            if (method === 'PUT') {
+                const body = await parseBody(req);
+                const updated = serverStore.updateClient(body);
+                return sendJson(res, 200, { client: updated });
+            }
+        }
 
-            // 13. AUDIT LOGS: /api/audit-logs
-            if (pathname === '/api/audit-logs' && method === 'GET') {
-                return sendJson(res, 200, { auditLogs: serverStore.getAuditLogs() });
-            }
+        // 13. AUDIT LOGS: /api/audit-logs
+        if (pathname === '/api/audit-logs' && method === 'GET') {
+            return sendJson(res, 200, { auditLogs: serverStore.getAuditLogs() });
+        }
 
-            // 14. RESET DATABASE: POST /api/reset
-            if (pathname === '/api/reset' && method === 'POST') {
-                const fresh = serverStore.reset();
-                return sendJson(res, 200, { success: true, message: 'Database reset to demo defaults', fresh });
-            }
+        // 14. RESET DATABASE: POST /api/reset
+        if (pathname === '/api/reset' && method === 'POST') {
+            const fresh = serverStore.reset();
+            return sendJson(res, 200, { success: true, message: 'Database reset to demo defaults', fresh });
+        }
 
 
 
