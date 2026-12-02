@@ -152,3 +152,61 @@ export async function initDatabaseDefaults() {
             email: 'kasherwinbanquil@gmail.com',
         });
     }
+
+    export async function addExpense(entry) {
+        const expense = {
+            expense_id: entry.expense_id || Date.now(),
+            client_id: entry.client_id || 'client_1',
+            category_id: entry.category_id || 'food',
+            name: entry.name || 'Expense',
+            amount: Number(entry.amount) || 0,
+            date: entry.date || new Date().toISOString(),
+            description: entry.description || '',
+            status: entry.status || 'Completed',
+            isDeleted: 0,
+            syncStatus: 'pending',
+        };
+        await db.expenses.put(expense);
+        // Sync unified transactions table
+        await db.transactions.put({
+            id: expense.expense_id,
+            kind: 'out',
+            name: expense.name,
+            amount: expense.amount,
+            categoryId: expense.category_id,
+            date: expense.date,
+            description: expense.description,
+            status: expense.status,
+            isDeleted: 0,
+            syncStatus: 'pending',
+        });
+        await logServerAudit('EXPENSE_ADDED', expense);
+        triggerBackgroundSync();
+        return expense;
+    }
+
+    export async function updateExpense(expense_id, updates) {
+        const existing = await db.expenses.get(expense_id);
+        if (!existing) return null;
+        const updated = {
+            ...existing,
+            ...updates,
+            amount: Number(updates.amount !== undefined ? updates.amount : existing.amount),
+            syncStatus: 'pending',
+        };
+        await db.expenses.put(updated);
+        await db.transactions.put({
+            id: updated.expense_id,
+            kind: 'out',
+            name: updated.name,
+            amount: updated.amount,
+            categoryId: updated.category_id,
+            date: updated.date,
+            description: updated.description,
+            isDeleted: updated.isDeleted ? 1 : 0,
+            syncStatus: 'pending',
+        });
+        await logServerAudit('EXPENSE_UPDATED', updated);
+        triggerBackgroundSync();
+        return updated;
+    }

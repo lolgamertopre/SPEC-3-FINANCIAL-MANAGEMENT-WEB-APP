@@ -84,8 +84,8 @@ export default function PocketwiseApp() {
     } else {
       alert(
         "To install Pocketwise as an App on your phone:\n\n" +
-          "• iPhone / iPad (Safari):\nTap the Share button (⎋) at the bottom, then scroll down and tap 'Add to Home Screen' (+).\n\n" +
-          "• Android (Chrome / Edge):\nTap the three dots (⋮) in the top-right corner, then tap 'Install app' or 'Add to Home screen'.",
+        "• iPhone / iPad (Safari):\nTap the Share button (⎋) at the bottom, then scroll down and tap 'Add to Home Screen' (+).\n\n" +
+        "• Android (Chrome / Edge):\nTap the three dots (⋮) in the top-right corner, then tap 'Install app' or 'Add to Home screen'.",
       );
     }
   };
@@ -171,235 +171,227 @@ useEffect(() => {
 }, [selectedMonth]);
 
 // -------------------------------------------------------------
-    // Financial Metrics Calculations (SRS 2.2.8, 2.2.9, 2.2.11)
-    // -------------------------------------------------------------
-    const metrics = useMemo(() => {
-        // Filter by selected month
-        const currentExpenses = expensesList.filter((e) => !e.isDeleted && (e.date || "").startsWith(selectedMonth));
-        const currentIncomes = incomesList.filter((i) => !i.isDeleted && (i.date || "").startsWith(selectedMonth));
-        const currentSavings = savingsList.filter((s) => !s.isDeleted);
+// Financial Metrics Calculations (SRS 2.2.8, 2.2.9, 2.2.11)
+// -------------------------------------------------------------
+const metrics = useMemo(() => {
+  // Filter by selected month
+  const currentExpenses = expensesList.filter((e) => !e.isDeleted && (e.date || "").startsWith(selectedMonth));
+  const currentIncomes = incomesList.filter((i) => !i.isDeleted && (i.date || "").startsWith(selectedMonth));
+  const currentSavings = savingsList.filter((s) => !s.isDeleted);
 
-         // Sum completed items (completed items count toward financial totals as per UI notes)
-        const totalCompletedExpenses = currentExpenses
-            .filter((e) => e.status !== "Pending")
-            .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  // Sum completed items (completed items count toward financial totals as per UI notes)
+  const totalCompletedExpenses = currentExpenses
+    .filter((e) => e.status !== "Pending")
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-        const totalCompletedIncome = currentIncomes
-            .filter((i) => i.status !== "Pending")
-            .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-        
-        const totalSavings = currentSavings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const totalCompletedIncome = currentIncomes
+    .filter((i) => i.status !== "Pending")
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-         // SRS 2.2.9: Remaining Balance = Total Income - Total Expenses
-        const netBalance = totalCompletedIncome - totalCompletedExpenses;
+  const totalSavings = currentSavings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-        // Total Planned Budget
-        const totalPlannedBudget = budgetsList.reduce((sum, b) => sum + (Number(b.budget_amount) || 0), 0);
-        const remainingBudget = Math.max(0, totalPlannedBudget - totalCompletedExpenses);
-        const budgetPercentRemaining = totalPlannedBudget > 0 ? Math.round((remainingBudget / totalPlannedBudget) * 100) : 100;
+  // SRS 2.2.9: Remaining Balance = Total Income - Total Expenses
+  const netBalance = totalCompletedIncome - totalCompletedExpenses;
 
-        // Days Remaining in Month
-        const now = new Date();
-        const year = parseInt(selectedMonth.slice(0, 4), 10) || now.getFullYear();
-        const month = parseInt(selectedMonth.slice(5, 7), 10) || now.getMonth() + 1;
-        const totalDaysInMonth = new Date(year, month, 0).getDate();
-        const currentDay = year === now.getFullYear() && month === now.getMonth() + 1 ? now.getDate() : totalDaysInMonth;
-        const daysRemaining = Math.max(0, totalDaysInMonth - currentDay);
+  // Total Planned Budget
+  const totalPlannedBudget = budgetsList.reduce((sum, b) => sum + (Number(b.budget_amount) || 0), 0);
+  const remainingBudget = Math.max(0, totalPlannedBudget - totalCompletedExpenses);
+  const budgetPercentRemaining = totalPlannedBudget > 0 ? Math.round((remainingBudget / totalPlannedBudget) * 100) : 100;
 
-      
-         // Average Daily Spending
-        const dailySpend = currentDay > 0 ? totalCompletedExpenses / currentDay : 0;
-
-        // Savings Target & Goal Progress (Default Target: ₱5,000)
-        const savingsTarget = client?.monthlyTargetSavings || 5000;
-        const savingsPercent = Math.min(100, Math.round((totalSavings / savingsTarget) * 100));
-        const savingsToGo = Math.max(0, savingsTarget - totalSavings);
-
-        // Category Breakdown
-        const categorySpending = {};
-        SRS_CATEGORIES.forEach((cat) => {
-            categorySpending[cat.category_id] = 0;
-        });
-        currentExpenses.forEach((exp) => {
-            const cat = exp.category_id || "others";
-            categorySpending[cat] = (categorySpending[cat] || 0) + (Number(exp.amount) || 0);
-        });
-
-      // Notifications / Budget Warnings (SRS 2.2.8)
-        const alerts = [];
-        budgetsList.forEach((b) => {
-            const spent = categorySpending[b.category_id] || 0;
-            const limit = Number(b.budget_amount) || 0;
-            const cat = SRS_CATEGORIES.find((c) => c.category_id === b.category_id) || { category_name: b.category_id };
-            if (limit > 0 && spent >= limit) {
-                alerts.push({
-                    type: "exceeded",
-                    title: `${cat.category_name} budget exceeded!`,
-                    message: `You spent ${formatCurrency(spent)} which is over your ${formatCurrency(limit)} limit.`,
-                });
-            } else if (limit > 0 && spent >= limit * 0.8) {
-                alerts.push({
-                    type: "warning",
-                    title: `${cat.category_name} near limit`,
-                    message: `You have used ${Math.round((spent / limit) * 100)}% of your ${formatCurrency(limit)} budget.`,
-                });
-            }
-        });
-
-        return {
-            totalIncome: totalCompletedIncome,
-            totalExpenses: totalCompletedExpenses,
-            netBalance,
-            totalPlannedBudget,
-            remainingBudget,
-            budgetPercentRemaining,
-            totalSavings,
-            daysRemaining,
-            dailySpend,
-            currentDay,
-            savingsTarget,
-            savingsPercent,
-            savingsToGo,
-            categorySpending,
-            alerts,
-            currentExpenses,
-            currentIncomes,
-        };
-    }, [expensesList, incomesList, savingsList, budgetsList, selectedMonth, client]);
+  // Days Remaining in Month
+  const now = new Date();
+  const year = parseInt(selectedMonth.slice(0, 4), 10) || now.getFullYear();
+  const month = parseInt(selectedMonth.slice(5, 7), 10) || now.getMonth() + 1;
+  const totalDaysInMonth = new Date(year, month, 0).getDate();
+  const currentDay = year === now.getFullYear() && month === now.getMonth() + 1 ? now.getDate() : totalDaysInMonth;
+  const daysRemaining = Math.max(0, totalDaysInMonth - currentDay);
 
 
-     // -------------------------------------------------------------
-    // Handlers: Authentication (SRS 2.2.1 & Screenshots 6 & 7)
-    // -------------------------------------------------------------
-    const handleLogin = async (e) => {
-        e?.preventDefault();
-        setLoginError("");
-        const res = await verifyClientLogin(loginUsername, loginPassword);
-        if (res.success) {
-            setClient(res.client);
-            setIsLoggedIn(true);
-            try {
-                localStorage.setItem("pocketwise_active_user", JSON.stringify(res.client));
-                localStorage.setItem("pocketwise_is_logged_in", "true");
-            } catch (err) {
-                console.error("Storage error:", err);
-            }
-        } else {
-            setLoginError("Incorrect username or password.");
-        }
+  // Average Daily Spending
+  const dailySpend = currentDay > 0 ? totalCompletedExpenses / currentDay : 0;
+
+  // Savings Target & Goal Progress (Default Target: ₱5,000)
+  const savingsTarget = client?.monthlyTargetSavings || 5000;
+  const savingsPercent = Math.min(100, Math.round((totalSavings / savingsTarget) * 100));
+  const savingsToGo = Math.max(0, savingsTarget - totalSavings);
+
+  // Category Breakdown
+  const categorySpending = {};
+  SRS_CATEGORIES.forEach((cat) => {
+    categorySpending[cat.category_id] = 0;
+  });
+  currentExpenses.forEach((exp) => {
+    const cat = exp.category_id || "others";
+    categorySpending[cat] = (categorySpending[cat] || 0) + (Number(exp.amount) || 0);
+  });
+
+  // Notifications / Budget Warnings (SRS 2.2.8)
+  const alerts = [];
+  budgetsList.forEach((b) => {
+    const spent = categorySpending[b.category_id] || 0;
+    const limit = Number(b.budget_amount) || 0;
+    const cat = SRS_CATEGORIES.find((c) => c.category_id === b.category_id) || { category_name: b.category_id };
+    if (limit > 0 && spent >= limit) {
+      alerts.push({
+        type: "exceeded",
+        title: `${cat.category_name} budget exceeded!`,
+        message: `You spent ${formatCurrency(spent)} which is over your ${formatCurrency(limit)} limit.`,
+      });
+    } else if (limit > 0 && spent >= limit * 0.8) {
+      alerts.push({
+        type: "warning",
+        title: `${cat.category_name} near limit`,
+        message: `You have used ${Math.round((spent / limit) * 100)}% of your ${formatCurrency(limit)} budget.`,
+      });
+    }
+  });
+
+  return {
+    totalIncome: totalCompletedIncome,
+    totalExpenses: totalCompletedExpenses,
+    netBalance,
+    totalPlannedBudget,
+    remainingBudget,
+    budgetPercentRemaining,
+    totalSavings,
+    daysRemaining,
+    dailySpend,
+    currentDay,
+    savingsTarget,
+    savingsPercent,
+    savingsToGo,
+    categorySpending,
+    alerts,
+    currentExpenses,
+    currentIncomes,
+  };
+}, [expensesList, incomesList, savingsList, budgetsList, selectedMonth, client]);
+
+
+// -------------------------------------------------------------
+// Handlers: Authentication (SRS 2.2.1 & Screenshots 6 & 7)
+// -------------------------------------------------------------
+const handleLogin = async (e) => {
+  e?.preventDefault();
+  setLoginError("");
+  const res = await verifyClientLogin(loginUsername, loginPassword);
+  if (res.success) {
+    setClient(res.client);
+    setIsLoggedIn(true);
+    try {
+      localStorage.setItem("pocketwise_active_user", JSON.stringify(res.client));
+      localStorage.setItem("pocketwise_is_logged_in", "true");
+    } catch (err) {
+      console.error("Storage error:", err);
+    }
+  } else {
+    setLoginError("Incorrect username or password.");
+  }
+};
+
+const handleLogout = () => {
+  try {
+    localStorage.removeItem("pocketwise_active_user");
+    localStorage.removeItem("pocketwise_is_logged_in");
+  } catch (err) {
+    console.error("Storage error:", err);
+  }
+  setClient(null);
+  setIsLoggedIn(false);
+  setAuthView("login");
+};
+
+// -------------------------------------------------------------
+// Handlers: Add / Edit / Delete Transactions
+// -------------------------------------------------------------
+const openAddModal = (type) => {
+  setAddModalType(type);
+  setEditingItem(null);
+  setFormAmount("");
+  setFormName("");
+  setFormCategory("food");
+  setFormSource("Salary");
+  setFormDescription("");
+  setFormDate(new Date().toISOString().slice(0, 10));
+  setFormStatus("Completed");
+  setFormError("");
+  setShowAddModal(true);
+};
+
+const openEditModal = (item, type) => {
+  setAddModalType(type);
+  setEditingItem(item);
+  setFormAmount(String(item.amount || ""));
+  setFormName(item.name || item.source || "");
+  setFormCategory(item.category_id || "food");
+  setFormSource(item.source || "Salary");
+  setFormDescription(item.description || "");
+  setFormDate(item.date ? item.date.slice(0, 10) : new Date().toISOString().slice(0, 10));
+  setFormStatus(item.status || "Completed");
+  setFormError("");
+  setShowAddModal(true);
+};
+
+
+
+const dateIso = new Date(formDate).toISOString();
+
+if (addModalType === "expense") {
+  const catObj = SRS_CATEGORIES.find((c) => c.category_id === formCategory);
+  const expenseName = formName.trim() || catObj?.category_name || "Expense";
+
+  if (editingItem) {
+    await updateExpense(editingItem.expense_id, {
+      name: expenseName,
+      amount: amountNum,
+      category_id: formCategory,
+      date: dateIso,
+      description: formDescription.trim(),
+      status: formStatus,
+    });
+  } else {
+    await addExpense({
+      name: expenseName,
+      amount: amountNum,
+      category_id: formCategory,
+      date: dateIso,
+      description: formDescription.trim(),
+      status: formStatus,
+    });
+  }
+} else {
+  const incomeName = formName.trim() || formSource;
+
+  if (editingItem) {
+    await updateIncome(editingItem.income_id, {
+      source: incomeName,
+      amount: amountNum,
+      date: dateIso,
+      description: formDescription.trim(),
+      status: formStatus,
+    });
+  } else {
+    await addIncome({
+      source: incomeName,
+      amount: amountNum,
+      date: dateIso,
+      description: formDescription.trim(),
+      status: formStatus,
+    });
+  }
+}
+
+await refreshAllData();
+setShowAddModal(false);
     };
 
-    const handleLogout = () => {
-        try {
-            localStorage.removeItem("pocketwise_active_user");
-            localStorage.removeItem("pocketwise_is_logged_in");
-        } catch (err) {
-            console.error("Storage error:", err);
-        }
-        setClient(null);
-        setIsLoggedIn(false);
-        setAuthView("login");
-    };
-
-    // -------------------------------------------------------------
-    // Handlers: Add / Edit / Delete Transactions
-    // -------------------------------------------------------------
-    const openAddModal = (type) => {
-        setAddModalType(type);
-        setEditingItem(null);
-        setFormAmount("");
-        setFormName("");
-        setFormCategory("food");
-        setFormSource("Salary");
-        setFormDescription("");
-        setFormDate(new Date().toISOString().slice(0, 10));
-        setFormStatus("Completed");
-        setFormError("");
-        setShowAddModal(true);
-    };
-
-    const openEditModal = (item, type) => {
-        setAddModalType(type);
-        setEditingItem(item);
-        setFormAmount(String(item.amount || ""));
-        setFormName(item.name || item.source || "");
-        setFormCategory(item.category_id || "food");
-        setFormSource(item.source || "Salary");
-        setFormDescription(item.description || "");
-        setFormDate(item.date ? item.date.slice(0, 10) : new Date().toISOString().slice(0, 10));
-        setFormStatus(item.status || "Completed");
-        setFormError("");
-        setShowAddModal(true);
-    };
-
-    const handleSaveTransaction = async (e) => {
-        e?.preventDefault();
-        setFormError("");
-
-        const amountNum = parseFloat(formAmount);
-        if (isNaN(amountNum) || amountNum <= 0) {
-            setFormError("Please enter a valid amount greater than 0.");
-            return;
-        }
-
-        const dateIso = new Date(formDate).toISOString();
-
-        if (addModalType === "expense") {
-            const catObj = SRS_CATEGORIES.find((c) => c.category_id === formCategory);
-            const expenseName = formName.trim() || catObj?.category_name || "Expense";
-
-            if (editingItem) {
-                await updateExpense(editingItem.expense_id, {
-                    name: expenseName,
-                    amount: amountNum,
-                    category_id: formCategory,
-                    date: dateIso,
-                    description: formDescription.trim(),
-                    status: formStatus,
-                });
-            } else {
-                await addExpense({
-                    name: expenseName,
-                    amount: amountNum,
-                    category_id: formCategory,
-                    date: dateIso,
-                    description: formDescription.trim(),
-                    status: formStatus,
-                });
-            }
-        } else {
-            const incomeName = formName.trim() || formSource;
-
-            if (editingItem) {
-                await updateIncome(editingItem.income_id, {
-                    source: incomeName,
-                    amount: amountNum,
-                    date: dateIso,
-                    description: formDescription.trim(),
-                    status: formStatus,
-                });
-            } else {
-                await addIncome({
-                    source: incomeName,
-                    amount: amountNum,
-                    date: dateIso,
-                    description: formDescription.trim(),
-                    status: formStatus,
-                });
-            }
-        }
-
-        await refreshAllData();
-        setShowAddModal(false);
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (!deletingItem) return;
-        if (deletingItem.expense_id) {
-            await deleteExpense(deletingItem.expense_id);
-        } else if (deletingItem.income_id) {
-            await deleteIncome(deletingItem.income_id);
-        }
-        setDeletingItem(null);
-        await refreshAllData();
-    };
+const handleDeleteConfirm = async () => {
+  if (!deletingItem) return;
+  if (deletingItem.expense_id) {
+    await deleteExpense(deletingItem.expense_id);
+  } else if (deletingItem.income_id) {
+    await deleteIncome(deletingItem.income_id);
+  }
+  setDeletingItem(null);
+  await refreshAllData();
+};
