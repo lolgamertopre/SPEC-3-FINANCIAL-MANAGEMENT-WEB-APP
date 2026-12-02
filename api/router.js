@@ -183,7 +183,7 @@ export async function handleApiRequest(req, res) {
         if (pathname === '/api/expenses') {
             if (method === 'GET') {
                 return sendJson(res, 200, { expenses: serverStore.getExpenses() });
-            }
+            }  // implement GET all expenses endpoint and filtering
             if (method === 'POST') {
                 const body = await parseBody(req);
                 const created = serverStore.addExpense(body);
