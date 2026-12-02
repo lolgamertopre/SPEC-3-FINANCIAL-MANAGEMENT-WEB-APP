@@ -224,3 +224,45 @@ useEffect(() => {
             const cat = exp.category_id || "others";
             categorySpending[cat] = (categorySpending[cat] || 0) + (Number(exp.amount) || 0);
         });
+
+      // Notifications / Budget Warnings (SRS 2.2.8)
+        const alerts = [];
+        budgetsList.forEach((b) => {
+            const spent = categorySpending[b.category_id] || 0;
+            const limit = Number(b.budget_amount) || 0;
+            const cat = SRS_CATEGORIES.find((c) => c.category_id === b.category_id) || { category_name: b.category_id };
+            if (limit > 0 && spent >= limit) {
+                alerts.push({
+                    type: "exceeded",
+                    title: `${cat.category_name} budget exceeded!`,
+                    message: `You spent ${formatCurrency(spent)} which is over your ${formatCurrency(limit)} limit.`,
+                });
+            } else if (limit > 0 && spent >= limit * 0.8) {
+                alerts.push({
+                    type: "warning",
+                    title: `${cat.category_name} near limit`,
+                    message: `You have used ${Math.round((spent / limit) * 100)}% of your ${formatCurrency(limit)} budget.`,
+                });
+            }
+        });
+
+        return {
+            totalIncome: totalCompletedIncome,
+            totalExpenses: totalCompletedExpenses,
+            netBalance,
+            totalPlannedBudget,
+            remainingBudget,
+            budgetPercentRemaining,
+            totalSavings,
+            daysRemaining,
+            dailySpend,
+            currentDay,
+            savingsTarget,
+            savingsPercent,
+            savingsToGo,
+            categorySpending,
+            alerts,
+            currentExpenses,
+            currentIncomes,
+        };
+    }, [expensesList, incomesList, savingsList, budgetsList, selectedMonth, client]);
