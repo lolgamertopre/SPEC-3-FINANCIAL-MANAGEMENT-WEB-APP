@@ -331,59 +331,67 @@ const openEditModal = (item, type) => {
   setFormError("");
   setShowAddModal(true);
 };
+const handleSaveTransaction = async (e) => {
+  e?.preventDefault();
+  setFormError("");
 
-
-
-const dateIso = new Date(formDate).toISOString();
-
-if (addModalType === "expense") {
-  const catObj = SRS_CATEGORIES.find((c) => c.category_id === formCategory);
-  const expenseName = formName.trim() || catObj?.category_name || "Expense";
-
-  if (editingItem) {
-    await updateExpense(editingItem.expense_id, {
-      name: expenseName,
-      amount: amountNum,
-      category_id: formCategory,
-      date: dateIso,
-      description: formDescription.trim(),
-      status: formStatus,
-    });
-  } else {
-    await addExpense({
-      name: expenseName,
-      amount: amountNum,
-      category_id: formCategory,
-      date: dateIso,
-      description: formDescription.trim(),
-      status: formStatus,
-    });
+  const amountNum = parseFloat(formAmount);
+  if (isNaN(amountNum) || amountNum <= 0) {
+    setFormError("Please enter a valid amount greater than 0.");
+    return;
   }
-} else {
-  const incomeName = formName.trim() || formSource;
 
-  if (editingItem) {
-    await updateIncome(editingItem.income_id, {
-      source: incomeName,
-      amount: amountNum,
-      date: dateIso,
-      description: formDescription.trim(),
-      status: formStatus,
-    });
+
+  const dateIso = new Date(formDate).toISOString();
+
+  if (addModalType === "expense") {
+    const catObj = SRS_CATEGORIES.find((c) => c.category_id === formCategory);
+    const expenseName = formName.trim() || catObj?.category_name || "Expense";
+
+    if (editingItem) {
+      await updateExpense(editingItem.expense_id, {
+        name: expenseName,
+        amount: amountNum,
+        category_id: formCategory,
+        date: dateIso,
+        description: formDescription.trim(),
+        status: formStatus,
+      });
+    } else {
+      await addExpense({
+        name: expenseName,
+        amount: amountNum,
+        category_id: formCategory,
+        date: dateIso,
+        description: formDescription.trim(),
+        status: formStatus,
+      });
+    }
   } else {
-    await addIncome({
-      source: incomeName,
-      amount: amountNum,
-      date: dateIso,
-      description: formDescription.trim(),
-      status: formStatus,
-    });
-  }
-}
+    const incomeName = formName.trim() || formSource;
 
-await refreshAllData();
-setShowAddModal(false);
-    };
+    if (editingItem) {
+      await updateIncome(editingItem.income_id, {
+        source: incomeName,
+        amount: amountNum,
+        date: dateIso,
+        description: formDescription.trim(),
+        status: formStatus,
+      });
+    } else {
+      await addIncome({
+        source: incomeName,
+        amount: amountNum,
+        date: dateIso,
+        description: formDescription.trim(),
+        status: formStatus,
+      });
+    }
+  }
+
+  await refreshAllData();
+  setShowAddModal(false);
+};
 
 <<<<<<< HEAD
 const handleDeleteConfirm = async () => {
@@ -511,7 +519,7 @@ const handleDeleteConfirm = async () => {
         setDeletingItem(null);
         await refreshAllData();
 };
-    
+
  // -------------------------------------------------------------
     // Handlers: Export CSV (SRS 4.1 & Image 8)
     // -------------------------------------------------------------
