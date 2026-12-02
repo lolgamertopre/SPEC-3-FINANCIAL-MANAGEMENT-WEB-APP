@@ -49,7 +49,15 @@ function getDefaultData() {
             monthlyTargetSavings: 5000,
             currency: '₱',
         },
-
+        categories: [
+            { category_id: 'food', category_name: 'Food', emoji: '🛒', color: '#F97316', defaultBudget: 5000 },
+            { category_id: 'transport', category_name: 'Transportation', emoji: '🚌', color: '#06B6D4', defaultBudget: 2000 },
+            { category_id: 'bills', category_name: 'Bills', emoji: '⚡', color: '#EF4444', defaultBudget: 3000 },
+            { category_id: 'medicine', category_name: 'Medicine', emoji: '💊', color: '#10B981', defaultBudget: 1500 },
+            { category_id: 'shopping', category_name: 'Shopping', emoji: '🛍️', color: '#8B5CF6', defaultBudget: 1500 },
+            { category_id: 'personal', category_name: 'Personal Needs', emoji: '🧴', color: '#EC4899', defaultBudget: 2000 },
+            { category_id: 'others', category_name: 'Others', emoji: '🏷️', color: '#64748B', defaultBudget: 1000 },
+        ],
 
         // expense to store CRUD methods
         expenses: [
