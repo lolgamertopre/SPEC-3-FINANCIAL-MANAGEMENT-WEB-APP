@@ -402,4 +402,34 @@ useEffect(() => {
         }
         setDeletingItem(null);
         await refreshAllData();
+};
+    
+ // -------------------------------------------------------------
+    // Handlers: Export CSV (SRS 4.1 & Image 8)
+    // -------------------------------------------------------------
+    const exportCSV = (type = "expense") => {
+        const items = type === "income" ? metrics.currentIncomes : metrics.currentExpenses;
+        let csv = type === "income" ? "Date,Source,Amount,Status,Description\n" : "Date,Expense Name,Category,Amount,Status,Description\n";
+
+        items.forEach((item) => {
+            const d = (item.date || "").slice(0, 10);
+            const amt = item.amount || 0;
+            const desc = `"${(item.description || "").replace(/"/g, '""')}"`;
+            const stat = item.status || "Completed";
+            if (type === "income") {
+                csv += `${d},"${item.source || ""}",${amt},${stat},${desc}\n`;
+            } else {
+                const cat = SRS_CATEGORIES.find((c) => c.category_id === item.category_id)?.category_name || item.category_id;
+                csv += `${d},"${item.name || ""}",${cat},${amt},${stat},${desc}\n`;
+            }
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", `Pocketwise_${type}_${selectedMonth}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
