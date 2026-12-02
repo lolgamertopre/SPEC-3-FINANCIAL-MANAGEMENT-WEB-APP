@@ -184,20 +184,7 @@ export async function handleApiRequest(req, res) {
             if (method === 'GET') {
                 return sendJson(res, 200, { expenses: serverStore.getExpenses() });
             }  // implement GET all expenses endpoint and filtering
-            if (method === 'POST') {
-                const body = await parseBody(req);
-                const created = serverStore.addExpense(body);
-                return sendJson(res, 201, created);
-            }
-        }
-        if (pathname.startsWith('/api/expenses/')) {
-            const id = pathname.replace('/api/expenses/', '');
-            if (method === 'PUT') {
-                const body = await parseBody(req);
-                const updated = serverStore.updateExpense(id, body);
-                if (!updated) return sendJson(res, 404, { error: 'Expense not found' });
-                return sendJson(res, 200, updated);
-            }
+
             if (method === 'DELETE') {
                 const deleted = serverStore.deleteExpense(id);
                 if (!deleted) return sendJson(res, 404, { error: 'Expense not found' });
