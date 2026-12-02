@@ -250,6 +250,36 @@ class ServerStore {
         return newExpense;
     }
 
+    updateExpense(id, updates) {
+        const data = this.read();
+        data.expenses = data.expenses || [];
+        const idx = data.expenses.findIndex((e) => String(e.expense_id) === String(id));
+        if (idx === -1) return null;
+        data.expenses[idx] = {
+            ...data.expenses[idx],
+            ...updates,
+            amount: updates.amount !== undefined ? Number(updates.amount) : data.expenses[idx].amount,
+            updatedAt: new Date().toISOString(),
+            syncStatus: 'synced',
+        };
+        this.logAudit('EXPENSE_UPDATED_API', data.expenses[idx]);
+        this.write(data);
+        return data.expenses[idx];
+    }
+
+    deleteExpense(id) {
+        const data = this.read();
+        data.expenses = data.expenses || [];
+        const idx = data.expenses.findIndex((e) => String(e.expense_id) === String(id));
+        if (idx === -1) return null;
+        data.expenses[idx].isDeleted = 1;
+        data.expenses[idx].deletedAt = new Date().toISOString();
+        data.expenses[idx].updatedAt = new Date().toISOString();
+        this.logAudit('EXPENSE_DELETED_API', { expense_id: id });
+        this.write(data);
+        return data.expenses[idx];
+    }
+
     // expense module 
 
     updateExpense(id, updates) {
