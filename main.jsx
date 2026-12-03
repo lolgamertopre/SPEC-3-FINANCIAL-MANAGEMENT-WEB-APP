@@ -801,3 +801,59 @@ export default function PocketwiseApp() {
                         </div>
 
                         {/* Recent Transactions Feed */}
+
+                        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-xs font-extrabold text-slate-900">Recent Activity</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab("expenses")}
+                                    className="text-[11px] font-bold text-indigo-600 hover:underline"
+                                >
+                                    View all →
+                                </button>
+                            </div>
+
+                            {expensesList.length === 0 ? (
+                                <div className="text-center py-6 text-xs text-slate-400">No transactions recorded yet.</div>
+                            ) : (
+                                <div className="space-y-2.5">
+                                    {expensesList.slice(0, 4).map((exp) => {
+                                        const cat = SRS_CATEGORIES.find((c) => c.category_id === exp.category_id) || { category_name: "Expense", emoji: "💳", arrowBg: "#F1F5F9", arrowColor: "#64748B" };
+                                        return (
+                                            <div
+                                                key={exp.expense_id}
+                                                onClick={() => openEditModal(exp, "expense")}
+                                                className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 cursor-pointer transition"
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <div
+                                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shrink-0"
+                                                        style={{ backgroundColor: cat.arrowBg || "#FFF7ED", color: cat.arrowColor || "#EA580C" }}
+                                                    >
+                                                        ↑
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-xs font-extrabold text-slate-900 leading-tight">{exp.name}</div>
+                                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                                                            <span>{cat.category_name}</span>
+                                                            <span>·</span>
+                                                            <span>{formatDateDisplay(exp.date)}</span>
+                                                            <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold border border-emerald-100 text-[9px]">
+                                                                {exp.status || "Completed"}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-xs font-black text-slate-900 tracking-tight">
+                                                    -{formatCurrency(exp.amount)}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
