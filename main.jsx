@@ -983,4 +983,84 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
+                               {/* -----------------------------------------------------
+                    TAB 3: INCOME
+                ----------------------------------------------------- */}
+                {activeTab === "income" && (
+                    <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <div className="text-[11px] font-extrabold text-[#6366F1] tracking-wider uppercase">
+                                    {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                                </div>
+                                <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Income</h1>
+                                <p className="text-xs text-slate-400 mt-0.5">Track all money received.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => openAddModal("income")}
+                                className="w-10 h-10 rounded-2xl bg-[#6366F1] text-white flex items-center justify-center text-xl font-bold shadow-md shadow-indigo-500/25 active:scale-95 transition"
+                            >
+                                +
+                            </button>
+                        </div>
+
+                        {/* Total Completed Income Card */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-[11px] font-bold text-slate-400">Total completed income</div>
+                            <div className="flex items-baseline justify-between mt-1">
+                                <div className="text-2xl font-black text-slate-900">{formatCurrency(metrics.totalIncome)}</div>
+                                <div className="text-xs text-slate-400 font-semibold">{metrics.currentIncomes.length} entries</div>
+                            </div>
+                        </div>
+
+                        {/* Income List */}
+                        <div className="bg-white rounded-3xl p-4 border border-slate-100 shadow-xs space-y-3">
+                            {metrics.currentIncomes.length === 0 ? (
+                                <div className="text-center py-10 text-xs text-slate-400">No income records found for this month.</div>
+                            ) : (
+                                metrics.currentIncomes.map((inc) => (
+                                    <div
+                                        key={inc.income_id}
+                                        className="flex items-center justify-between p-2 rounded-2xl hover:bg-slate-50 transition group"
+                                    >
+                                        <div
+                                            onClick={() => openEditModal(inc, "income")}
+                                            className="flex items-center gap-3 cursor-pointer flex-1"
+                                        >
+                                            <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold shrink-0">
+                                                ↓
+                                            </div>
+                                            <div>
+                                                <div className="text-xs font-black text-slate-900">{inc.source}</div>
+                                                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                                                    <span>{formatDateDisplay(inc.date)}</span>
+                                                    <span>·</span>
+                                                    <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold border border-emerald-100 text-[9px]">
+                                                        {inc.status || "Completed"}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            <div className="text-xs font-black text-emerald-600 tracking-tight">
+                                                +{formatCurrency(inc.amount)}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setDeletingItem(inc)}
+                                                className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-rose-500 p-1 text-xs transition"
+                                                title="Delete income"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+
 
