@@ -857,3 +857,70 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
+                              {/* -----------------------------------------------------
+                    TAB 2: EXPENSES (Matching Image 3)
+                ----------------------------------------------------- */}
+                {activeTab === "expenses" && (
+                    <div className="space-y-4">
+                        {/* Header & Add Button */}
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <div className="text-[11px] font-extrabold text-[#6366F1] tracking-wider uppercase">
+                                    {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                                </div>
+                                <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Expenses</h1>
+                                <p className="text-xs text-slate-400 mt-0.5">Stay on top of where your money goes.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => openAddModal("expense")}
+                                className="w-10 h-10 rounded-2xl bg-[#6366F1] text-white flex items-center justify-center text-xl font-bold shadow-md shadow-indigo-500/25 active:scale-95 transition"
+                            >
+                                +
+                            </button>
+                        </div>
+
+                        {/* Category Filter Pills */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                            <button
+                                type="button"
+                                onClick={() => setExpenseCategoryFilter("all")}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${expenseCategoryFilter === "all" ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200"
+                                    }`}
+                            >
+                                ALL
+                            </button>
+                            {SRS_CATEGORIES.map((cat) => (
+                                <button
+                                    key={cat.category_id}
+                                    type="button"
+                                    onClick={() => setExpenseCategoryFilter(cat.category_id)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition flex items-center gap-1 ${expenseCategoryFilter === cat.category_id
+                                            ? "bg-[#6366F1] text-white"
+                                            : "bg-white text-slate-600 border border-slate-200"
+                                        }`}
+                                >
+                                    <span>{cat.emoji}</span>
+                                    <span>{cat.category_name}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Total Completed Card (Matching Image 3) */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-[11px] font-bold text-slate-400">Total completed</div>
+                            <div className="flex items-baseline justify-between mt-1">
+                                <div className="text-2xl font-black text-slate-900">
+                                    {formatCurrency(
+                                        metrics.currentExpenses
+                                            .filter((e) => (expenseCategoryFilter === "all" ? true : e.category_id === expenseCategoryFilter))
+                                            .reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+                                    )}
+                                </div>
+                                <div className="text-xs text-slate-400 font-semibold">
+                                    {metrics.currentExpenses.filter((e) => (expenseCategoryFilter === "all" ? true : e.category_id === expenseCategoryFilter)).length} entries
+                                </div>
+                            </div>
+                        </div>
+
+
