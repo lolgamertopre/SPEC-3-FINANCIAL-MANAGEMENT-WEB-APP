@@ -923,4 +923,64 @@ export default function PocketwiseApp() {
                             </div>
                         </div>
 
+                         {/* Expense Items List */}
+                        <div className="bg-white rounded-3xl p-4 border border-slate-100 shadow-xs space-y-3">
+                            {metrics.currentExpenses
+                                .filter((e) => (expenseCategoryFilter === "all" ? true : e.category_id === expenseCategoryFilter))
+                                .length === 0 ? (
+                                <div className="text-center py-10 text-xs text-slate-400">No expenses recorded for this filter.</div>
+                            ) : (
+                                metrics.currentExpenses
+                                    .filter((e) => (expenseCategoryFilter === "all" ? true : e.category_id === expenseCategoryFilter))
+                                    .map((exp) => {
+                                        const cat = SRS_CATEGORIES.find((c) => c.category_id === exp.category_id) || { category_name: "Expense", emoji: "💳", arrowBg: "#FFF7ED", arrowColor: "#EA580C" };
+                                        return (
+                                            <div
+                                                key={exp.expense_id}
+                                                className="flex items-center justify-between p-2 rounded-2xl hover:bg-slate-50 transition group"
+                                            >
+                                                <div
+                                                    onClick={() => openEditModal(exp, "expense")}
+                                                    className="flex items-center gap-3 cursor-pointer flex-1"
+                                                >
+                                                    <div
+                                                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0"
+                                                        style={{ backgroundColor: cat.arrowBg || "#FFF7ED", color: cat.arrowColor || "#EA580C" }}
+                                                    >
+                                                        ↑
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-xs font-black text-slate-900">{exp.name}</div>
+                                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                                                            <span>{cat.category_name}</span>
+                                                            <span>·</span>
+                                                            <span>{formatDateDisplay(exp.date)}</span>
+                                                            <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold border border-emerald-100 text-[9px]">
+                                                                {exp.status || "Completed"}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-2">
+                                                    <div className="text-xs font-black text-slate-900 tracking-tight">
+                                                        -{formatCurrency(exp.amount)}
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeletingItem(exp)}
+                                                        className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-rose-500 p-1 text-xs transition"
+                                                        title="Delete expense"
+                                                    >
+                                                        ✕
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                            )}
+                        </div>
+                    </div>
+                )}
+
 
