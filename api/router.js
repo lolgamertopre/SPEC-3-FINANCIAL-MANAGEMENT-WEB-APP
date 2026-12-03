@@ -205,6 +205,7 @@ export async function handleApiRequest(req, res) {
             }
         }
 
+
         // 9. INCOMES REST CRUD: /api/incomes
         if (pathname === '/api/incomes') {
             if (method === 'GET') {
