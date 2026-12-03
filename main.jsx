@@ -647,3 +647,114 @@ export default function PocketwiseApp() {
                     </div>
                 </div>
             </header>
+            
+
+             {/* =========================================================
+                MAIN CONTENT BODY
+            ========================================================= */}
+            <main className="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-28">
+                {/* -----------------------------------------------------
+                    TAB 1: DASHBOARD (Matching Image 2 & 5)
+                ----------------------------------------------------- */}
+                {activeTab === "home" && (
+                    <div className="space-y-4">
+                        {/* Welcome Header */}
+                        <div>
+                            <div className="text-[11px] font-extrabold text-[#6366F1] tracking-wider uppercase">
+                                {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                            </div>
+                            <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                                Welcome back, {client?.name?.split(" ")[0] || "Guest"}!
+                            </h1>
+                            <p className="text-xs text-slate-400 mt-0.5">Here's how your money is looking today.</p>
+                        </div>
+
+                        {/* 6 Key Metric Cards in 2x3 Grid (Matching Image 5) */}
+                        <div className="grid grid-cols-2 gap-3">
+                            {/* 1. Total Income */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Total Income</span>
+                                    <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">
+                                        ↓
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className="text-lg font-black text-slate-900 tracking-tight">{formatCurrency(metrics.totalIncome)}</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">Income received this month</div>
+                                </div>
+                            </div>
+
+                            {/* 2. Total Expenses */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Total Expenses</span>
+                                    <span className="w-6 h-6 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-xs font-bold">
+                                        ↑
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className="text-lg font-black text-slate-900 tracking-tight">{formatCurrency(metrics.totalExpenses)}</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">{metrics.currentExpenses.length} transactions this month</div>
+                                </div>
+                            </div>
+
+                            {/* 3. Remaining Budget */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Remaining Budget</span>
+                                    <span className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                                        💳
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className="text-lg font-black text-slate-900 tracking-tight">{formatCurrency(metrics.remainingBudget)}</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">{metrics.budgetPercentRemaining}% available to spend</div>
+                                </div>
+                            </div>
+
+                            {/* 4. Net Balance */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Net Balance</span>
+                                    <span className="w-6 h-6 rounded-full bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs">
+                                        📊
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className={`text-lg font-black tracking-tight ${metrics.netBalance >= 0 ? "text-slate-900" : "text-rose-600"}`}>
+                                        {formatCurrency(metrics.netBalance)}
+                                    </div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">All income minus all expenses</div>
+                                </div>
+                            </div>
+
+                            {/* 5. Days Remaining */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Days Remaining</span>
+                                    <span className="w-6 h-6 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+                                        📅
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className="text-lg font-black text-slate-900 tracking-tight">{metrics.daysRemaining} days</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">Left in this month</div>
+                                </div>
+                            </div>
+
+                            {/* 6. Average Daily Spending */}
+                            <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Daily Spending</span>
+                                    <span className="w-6 h-6 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+                                        📈
+                                    </span>
+                                </div>
+                                <div className="mt-3">
+                                    <div className="text-lg font-black text-slate-900 tracking-tight">{formatCurrency(metrics.dailySpend)}</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">Over {metrics.currentDay} days so far</div>
+                                </div>
+                            </div>
+                        </div>
+
