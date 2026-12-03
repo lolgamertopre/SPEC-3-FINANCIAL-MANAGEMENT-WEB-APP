@@ -1185,3 +1185,134 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
+                             {/* -----------------------------------------------------
+                    TAB 5: SETTINGS / PROFILE
+                ----------------------------------------------------- */}
+                {activeTab === "settings" && (
+                    <div className="space-y-4">
+                        <div>
+                            <div className="text-[11px] font-extrabold text-[#6366F1] tracking-wider uppercase">PROFILE & PREFERENCES</div>
+                            <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Settings</h1>
+                            <p className="text-xs text-slate-400 mt-0.5">Manage your account and personal budget limits.</p>
+                        </div>
+
+                        {/* Account Details Card */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-[#10B981] text-white flex items-center justify-center font-black text-xl shadow-md shadow-emerald-500/20">
+                                    {client?.name ? client.name.charAt(0).toUpperCase() : "R"}
+                                </div>
+                                <div>
+                                    <div className="text-base font-extrabold text-slate-900">{client?.name || "Rey Fevin Cabildo"}</div>
+                                    <div className="text-xs text-slate-400">{client?.username || "Authorized Owner"}</div>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 space-y-2.5 text-xs">
+                                <div className="flex justify-between py-1.5 border-b border-slate-50">
+                                    <span className="text-slate-400">Currency</span>
+                                    <span className="font-bold text-slate-900">Philippine Peso (₱)</span>
+                                </div>
+                                <div className="flex justify-between py-1.5 border-b border-slate-50">
+                                    <span className="text-slate-400">Monthly Savings Goal</span>
+                                    <span className="font-bold text-slate-900">{formatCurrency(metrics.savingsTarget)}</span>
+                                </div>
+                                <div className="flex justify-between py-1.5">
+                                    <span className="text-slate-400">Single Client Protection</span>
+                                    <span className="font-bold text-emerald-600">Active (SRS 1.2)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Budget Management (SRS 2.2.7) */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-1">Monthly Spending Limits</div>
+                            <p className="text-[11px] text-slate-400 mb-3">Set your target spending budget per category.</p>
+
+                            <div className="space-y-2">
+                                {SRS_CATEGORIES.map((cat) => {
+                                    const budgetObj = budgetsList.find((b) => b.category_id === cat.category_id);
+                                    const budgetLimit = budgetObj ? Number(budgetObj.budget_amount) : cat.defaultBudget;
+                                    return (
+                                        <div
+                                            key={cat.category_id}
+                                            onClick={() => {
+                                                setEditingBudgetCat(cat);
+                                                setFormBudgetAmount(String(budgetLimit));
+                                                setShowBudgetModal(true);
+                                            }}
+                                            className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/50 cursor-pointer transition border border-slate-100"
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <span>{cat.emoji}</span>
+                                                <span className="text-xs font-bold text-slate-800">{cat.category_name}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-xs font-extrabold text-slate-900">{formatCurrency(budgetLimit)}</span>
+                                                <span className="text-[10px] text-indigo-600 font-bold">Edit ✎</span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Install Web App Card */}
+                        <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-50 rounded-3xl p-5 border border-indigo-100 shadow-xs">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-2xl bg-[#6366F1] text-white flex items-center justify-center text-lg font-bold shadow-md shadow-indigo-500/20">
+                                    📲
+                                </div>
+                                <div>
+                                    <div className="text-xs font-black text-slate-900">Install Pocketwise App</div>
+                                    <div className="text-[11px] text-slate-500">Add to Home Screen for offline access</div>
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+                                Install Pocketwise as a standalone app on your mobile or desktop device to enjoy full-screen experience and fast access directly from your home screen.
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={triggerInstall}
+                                className="mt-3.5 w-full py-3 bg-[#6366F1] hover:bg-[#4F46E5] text-white font-extrabold text-xs rounded-2xl shadow-md shadow-indigo-500/25 active:scale-98 transition flex items-center justify-center gap-2"
+                            >
+                                <span>📲</span> {isAppInstalled ? "✓ App Installed on Device" : "Install App to Home Screen"}
+                            </button>
+                        </div>
+
+                        {/* Demo Data Reset Button */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-1">Database Administration</div>
+                            <p className="text-[11px] text-slate-400 mb-3">Reset all data back to the demo screenshot records.</p>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    if (confirm("Reset database to initial screenshot and SRS demonstration data?")) {
+                                        await resetDatabaseToDemo();
+                                        await refreshAllData();
+                                    }
+                                }}
+                                className="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 font-bold text-xs hover:bg-rose-50 transition"
+                            >
+                                Reset to Screenshot Demo Data
+                            </button>
+                        </div>
+
+                        {/* Logout Session */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-1">Account Session</div>
+                            <p className="text-[11px] text-slate-400 mb-3">Sign out of your Pocketwise account on this device.</p>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                            >
+                                <span>🚪</span> Sign Out
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </main>
+
