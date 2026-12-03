@@ -1383,3 +1383,153 @@ export default function PocketwiseApp() {
                 </button>
             </nav>
 
+             {/* =========================================================
+                BOTTOM SHEET MODAL: ADD / EDIT TRANSACTION (Image 4)
+            ========================================================= */}
+            {showAddModal && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs animate-fade-in">
+                    <div className="w-full max-w-md bg-white rounded-t-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        {/* Pull bar & Header */}
+                        <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div>
+                                <div className="text-[10px] font-extrabold text-[#6366F1] uppercase tracking-wider">
+                                    {editingItem ? "EDIT TRANSACTION" : "NEW TRANSACTION"}
+                                </div>
+                                <h3 className="text-lg font-black text-slate-900 mt-0.5">
+                                    {editingItem ? `Edit ${addModalType}` : `Add ${addModalType}`}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowAddModal(false)}
+                                className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center font-bold text-xs"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {formError && (
+                            <div className="mt-3 p-2 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-xs font-semibold">
+                                {formError}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSaveTransaction} className="mt-4 space-y-4">
+                            {/* Amount Input (Matching Image 4) */}
+                            <div>
+                                <label className="text-xs font-bold text-slate-700 block mb-1">Amount</label>
+                                <div className="relative">
+                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">₱</span>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        placeholder="0.00"
+                                        value={formAmount}
+                                        onChange={(e) => setFormAmount(e.target.value)}
+                                        className="w-full pl-9 pr-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xl font-black text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Name / Note */}
+                            <div>
+                                <label className="text-xs font-bold text-slate-700 block mb-1">
+                                    {addModalType === "expense" ? "Expense Name / Note" : "Source / Name"}
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder={addModalType === "expense" ? "e.g. gigutom ko, grocery, humba" : "e.g. Salary, Allowance"}
+                                    value={formName}
+                                    onChange={(e) => setFormName(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                            </div>
+
+                            {/* Category or Source Dropdown */}
+                            {addModalType === "expense" ? (
+                                <div>
+                                    <label className="text-xs font-bold text-slate-700 block mb-1">Category</label>
+                                    <select
+                                        value={formCategory}
+                                        onChange={(e) => setFormCategory(e.target.value)}
+                                        className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    >
+                                        {SRS_CATEGORIES.map((c) => (
+                                            <option key={c.category_id} value={c.category_id}>
+                                                {c.emoji} {c.category_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            ) : (
+                                <div>
+                                    <label className="text-xs font-bold text-slate-700 block mb-1">Source</label>
+                                    <select
+                                        value={formSource}
+                                        onChange={(e) => setFormSource(e.target.value)}
+                                        className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    >
+                                        {INCOME_SOURCES.map((s) => (
+                                            <option key={s.id} value={s.name}>
+                                                {s.emoji} {s.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
+                            {/* Description */}
+                            <div>
+                                <label className="text-xs font-bold text-slate-700 block mb-1">Description</label>
+                                <input
+                                    type="text"
+                                    placeholder="Add a short note"
+                                    value={formDescription}
+                                    onChange={(e) => setFormDescription(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                            </div>
+
+                            {/* Date Picker */}
+                            <div>
+                                <label className="text-xs font-bold text-slate-700 block mb-1">Date</label>
+                                <input
+                                    type="date"
+                                    value={formDate}
+                                    onChange={(e) => setFormDate(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    required
+                                />
+                            </div>
+
+                            {/* Status Dropdown (Matching Image 4) */}
+                            <div>
+                                <label className="text-xs font-bold text-slate-700 block mb-1">Status</label>
+                                <select
+                                    value={formStatus}
+                                    onChange={(e) => setFormStatus(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                >
+                                    <option value="Completed">Completed</option>
+                                    <option value="Pending">Pending</option>
+                                </select>
+                                <div className="text-[10px] text-slate-400 mt-1">Pending items count toward totals once marked completed.</div>
+                            </div>
+
+                            {/* Big Purple Submit Button */}
+                            <button
+                                type="submit"
+                                className="w-full py-3.5 rounded-2xl bg-[#6366F1] hover:bg-[#4F46E5] text-white font-black text-xs shadow-lg shadow-indigo-500/25 active:scale-98 transition flex items-center justify-center gap-1.5 mt-2"
+                            >
+                                <span>+</span> {editingItem ? "Save Changes" : `Add ${addModalType}`}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            
+
