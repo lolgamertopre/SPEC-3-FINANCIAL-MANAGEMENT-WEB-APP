@@ -579,3 +579,71 @@ export default function PocketwiseApp() {
             </div>
         );
     }
+
+
+    // -------------------------------------------------------------
+    // RENDER: Main Application
+    // -------------------------------------------------------------
+    return (
+        <div className="min-h-screen bg-[#F6F8FC] text-slate-800 flex flex-col selection:bg-indigo-500 selection:text-white">
+            {/* =========================================================
+                TOP APP HEADER (Matching Screenshot 3, 5, 8)
+            ========================================================= */}
+            <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
+                <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+                    {/* Left: Brand Logo & Section Subtitle */}
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">Pocketwise</div>
+                            <div className="text-[11px] font-medium text-slate-400 capitalize mt-0.5">{activeTabLabel}</div>
+                        </div>
+                    </div>
+
+                    {/* Right: Install, Notification Bell & Logout */}
+                    <div className="flex items-center gap-2">
+                        {!isAppInstalled && (
+                            <button
+                                type="button"
+                                onClick={triggerInstall}
+                                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] font-extrabold text-[11px] active:scale-95 transition"
+                                title="Install Pocketwise as a Web App"
+                            >
+                                <span>📲</span>
+                                <span>Install</span>
+                            </button>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => setShowNotifications(true)}
+                            className="relative w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition"
+                            title="Notifications & Budget Alerts"
+                        >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                            </svg>
+                            {metrics.alerts.length > 0 && (
+                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-extrabold flex items-center justify-center">
+                                    {metrics.alerts.length}
+                                </span>
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition"
+                            title="Logout account"
+                        >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
