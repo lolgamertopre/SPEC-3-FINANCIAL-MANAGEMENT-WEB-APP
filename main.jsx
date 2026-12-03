@@ -1064,3 +1064,124 @@ export default function PocketwiseApp() {
                 )}
 
 
+                 {/* -----------------------------------------------------
+                    TAB 4: REPORTS / INSIGHTS (Matching Image 8)
+                ----------------------------------------------------- */}
+                {activeTab === "reports" && (
+                    <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <div className="text-[11px] font-extrabold text-[#6366F1] tracking-wider uppercase">INSIGHTS</div>
+                                <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Reports</h1>
+                                <p className="text-xs text-slate-400 mt-0.5">Understand your habits and make smarter choices.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => exportCSV("expense")}
+                                className="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold transition"
+                                title="Download Full CSV Report"
+                            >
+                                ↓
+                            </button>
+                        </div>
+
+                        {/* Month Selector Card */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-[11px] font-extrabold text-[#6366F1] uppercase tracking-wider">MONTHLY OVERVIEW</div>
+                            <div className="text-base font-extrabold text-slate-900 mt-1">Financial tracking report</div>
+                            <p className="text-xs text-slate-400 mt-0.5">Review completed income, expenses, and budget performance.</p>
+
+                            <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-100 mt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const [y, m] = selectedMonth.split("-").map(Number);
+                                        const prev = new Date(y, m - 2, 1);
+                                        setSelectedMonth(prev.toISOString().slice(0, 7));
+                                    }}
+                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs"
+                                >
+                                    ‹
+                                </button>
+                                <div className="text-center">
+                                    <div className="text-[10px] font-bold text-slate-400 uppercase">REPORT MONTH</div>
+                                    <div className="text-xs font-black text-slate-900">
+                                        {new Date(selectedMonth + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const [y, m] = selectedMonth.split("-").map(Number);
+                                        const next = new Date(y, m, 1);
+                                        setSelectedMonth(next.toISOString().slice(0, 7));
+                                    }}
+                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs"
+                                >
+                                    ›
+                                </button>
+                            </div>
+
+                            {/* CSV Export Buttons */}
+                            <div className="grid grid-cols-2 gap-2 mt-3">
+                                <button
+                                    type="button"
+                                    onClick={() => exportCSV("income")}
+                                    className="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                                >
+                                    <span>↓</span> Income CSV
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => exportCSV("expense")}
+                                    className="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                                >
+                                    <span>↓</span> Expense CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* SRS 4.1 Budget vs Actual Expense Breakdown */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-3">Category Spending vs Monthly Budget</div>
+                            <div className="space-y-3">
+                                {SRS_CATEGORIES.map((cat) => {
+                                    const spent = metrics.categorySpending[cat.category_id] || 0;
+                                    const budgetObj = budgetsList.find((b) => b.category_id === cat.category_id);
+                                    const budgetLimit = budgetObj ? Number(budgetObj.budget_amount) : cat.defaultBudget;
+                                    const pct = budgetLimit > 0 ? Math.min(100, Math.round((spent / budgetLimit) * 100)) : 0;
+                                    const remaining = budgetLimit - spent;
+
+                                    return (
+                                        <div key={cat.category_id} className="p-3 rounded-2xl bg-slate-50/70 border border-slate-100">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <div className="flex items-center gap-2">
+                                                    <span>{cat.emoji}</span>
+                                                    <span className="font-extrabold text-slate-900">{cat.category_name}</span>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className="font-extrabold text-slate-900">{formatCurrency(spent)}</span>
+                                                    <span className="text-slate-400"> / {formatCurrency(budgetLimit)}</span>
+                                                </div>
+                                            </div>
+                                            <div className="mt-2 w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                                <div
+                                                    className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-rose-500" : pct >= 80 ? "bg-amber-500" : "bg-[#6366F1]"
+                                                        }`}
+                                                    style={{ width: `${pct}%` }}
+                                                />
+                                            </div>
+                                            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1 font-semibold">
+                                                <span>{pct}% spent</span>
+                                                <span className={remaining < 0 ? "text-rose-500 font-bold" : "text-slate-500"}>
+                                                    {remaining < 0 ? `Over by ${formatCurrency(Math.abs(remaining))}` : `${formatCurrency(remaining)} left`}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
