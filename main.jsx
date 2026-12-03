@@ -758,3 +758,46 @@ export default function PocketwiseApp() {
                             </div>
                         </div>
 
+                        
+                         {/* Savings Progress Card (Matching Image 2) */}
+                        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Savings Progress</span>
+                                <span className="text-[11px] font-extrabold text-indigo-600">{metrics.savingsPercent}%</span>
+                            </div>
+                            <div className="mt-2">
+                                <div className="text-xl font-black text-slate-900">{formatCurrency(metrics.totalSavings)}</div>
+                                <div className="text-[11px] text-slate-400 mt-0.5">You're building a good habit. Keep it going!</div>
+                            </div>
+                            {/* Visual Progress Bar */}
+                            <div className="mt-3 w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div
+                                    className="bg-gradient-to-r from-emerald-400 to-[#10B981] h-full rounded-full transition-all duration-500"
+                                    style={{ width: `${metrics.savingsPercent}%` }}
+                                />
+                            </div>
+                            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1.5 font-semibold">
+                                <span>{metrics.savingsPercent}% of {formatCurrency(metrics.savingsTarget)} goal</span>
+                                <span>{formatCurrency(metrics.savingsToGo)} to go</span>
+                            </div>
+                        </div>
+
+                        {/* Quick Action Buttons */}
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => openAddModal("expense")}
+                                className="flex-1 py-3 bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-xs rounded-2xl shadow-md shadow-indigo-500/20 active:scale-98 transition flex items-center justify-center gap-1.5"
+                            >
+                                <span className="text-sm font-extrabold">+</span> Add Expense
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => openAddModal("income")}
+                                className="flex-1 py-3 bg-white hover:bg-slate-50 text-indigo-600 font-bold text-xs rounded-2xl border border-indigo-100 active:scale-98 transition flex items-center justify-center gap-1.5"
+                            >
+                                <span className="text-sm font-extrabold">+</span> Add Income
+                            </button>
+                        </div>
+
+                        {/* Recent Transactions Feed */}
