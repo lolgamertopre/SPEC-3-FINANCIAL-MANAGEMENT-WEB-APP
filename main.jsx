@@ -1,176 +1,188 @@
 import { useState, useEffect, useMemo } from "react";
+import Register from "./Register.jsx";
+import ResetPassword from "./ResetPassword.jsx";
 import {
-  SRS_CATEGORIES,
-  INCOME_SOURCES,
-  initDatabaseDefaults,
-  getExpenses,
-  addExpense,
-  updateExpense,
-  deleteExpense,
-  getIncomes,
-  addIncome,
-  updateIncome,
-  deleteIncome,
-  getSavings,
-  addSavings,
-  getBudgets,
-  setCategoryBudget,
-  getClient,
-  updateClientProfile,
-  verifyClientLogin,
-  resetClientPassword,
-  resetDatabaseToDemo,
+    SRS_CATEGORIES,
+    INCOME_SOURCES,
+    initDatabaseDefaults,
+    getExpenses,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    getIncomes,
+    addIncome,
+    updateIncome,
+    deleteIncome,
+    getSavings,
+    addSavings,
+    getBudgets,
+    setCategoryBudget,
+    getClient,
+    updateClientProfile,
+    verifyClientLogin,
+    resetClientPassword,
+    resetDatabaseToDemo,
 } from "./db.js";
 
 // Format currency in Philippine Peso (₱) as required by SRS 2.3.10
 function formatCurrency(amount) {
-  const num = Number(amount) || 0;
-  return `₱${num.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+    const num = Number(amount) || 0;
+    return `₱${num.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
 }
 
 // Format date nicely (e.g. "Nov 13")
 function formatDateDisplay(isoString) {
-  if (!isoString) return "";
-  try {
-    const d = new Date(isoString);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  } catch {
-    return "";
-  }
+    if (!isoString) return "";
+    try {
+        const d = new Date(isoString);
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    } catch {
+        return "";
+    }
 }
 
 export default function PocketwiseApp() {
-  // -------------------------------------------------------------
-  // Core State
-  // -------------------------------------------------------------
-  const [client, setClient] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [authView, setAuthView] = useState("login"); // 'login' | 'reset'
-  const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings'
+    // -------------------------------------------------------------
+    // Core State & Persistent Session
+    // -------------------------------------------------------------
+    const [client, setClient] = useState(() => {
+        try {
+            const saved = localStorage.getItem("pocketwise_active_user");
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
+    const [isLoggedIn, setIsLoggedIn] = useState(() => {
+        try {
+            return localStorage.getItem("pocketwise_is_logged_in") === "true";
+        } catch {
+            return false;
+        }
+    });
+    const [authView, setAuthView] = useState("login"); // 'login' | 'reset' | 'register'
+    const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings'
 
-  // PWA Install Prompt State
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isAppInstalled, setIsAppInstalled] = useState(false);
+    // PWA Install Prompt State
+    const [deferredPrompt, setDeferredPrompt] = useState(null);
+    const [isAppInstalled, setIsAppInstalled] = useState(false);
 
-  useEffect(() => {
-    const handleBeforeInstall = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
+    useEffect(() => {
+        const handleBeforeInstall = (e) => {
+            e.preventDefault();
+            setDeferredPrompt(e);
+        };
+        window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+
+        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+            setIsAppInstalled(true);
+        }
+
+        return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+    }, []);
+
+    const triggerInstall = async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === "accepted") {
+                setDeferredPrompt(null);
+                setIsAppInstalled(true);
+            }
+        } else {
+            alert(
+                "To install Pocketwise as an App on your phone:\n\n" +
+                "• iPhone / iPad (Safari):\nTap the Share button (⎋) at the bottom, then scroll down and tap 'Add to Home Screen' (+).\n\n" +
+                "• Android (Chrome / Edge):\nTap the three dots (⋮) in the top-right corner, then tap 'Install app' or 'Add to Home screen'."
+            );
+        }
     };
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
 
-    if (
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true
-    ) {
-      setIsAppInstalled(true);
-    }
+    // Data lists
+    const [expensesList, setExpensesList] = useState([]);
+    const [incomesList, setIncomesList] = useState([]);
+    const [savingsList, setSavingsList] = useState([]);
+    const [budgetsList, setBudgetsList] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    return () =>
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-  }, []);
+    // Filters
+    const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
+    const [expenseCategoryFilter, setExpenseCategoryFilter] = useState("all");
+    const [incomeSourceFilter, setIncomeSourceFilter] = useState("all");
 
-  const triggerInstall = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        setDeferredPrompt(null);
-        setIsAppInstalled(true);
-      }
-    } else {
-      alert(
-        "To install Pocketwise as an App on your phone:\n\n" +
-          "• iPhone / iPad (Safari):\nTap the Share button (⎋) at the bottom, then scroll down and tap 'Add to Home Screen' (+).\n\n" +
-          "• Android (Chrome / Edge):\nTap the three dots (⋮) in the top-right corner, then tap 'Install app' or 'Add to Home screen'.",
-      );
-    }
-  };
-  // Data lists
-  const [expensesList, setExpensesList] = useState([]);
-  const [incomesList, setIncomesList] = useState([]);
-  const [savingsList, setSavingsList] = useState([]);
-  const [budgetsList, setBudgetsList] = useState([]);
-  const [loading, setLoading] = useState(true);
+    // Modal States
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [addModalType, setAddModalType] = useState("expense"); // 'expense' | 'income'
+    const [editingItem, setEditingItem] = useState(null);
+    const [deletingItem, setDeletingItem] = useState(null);
+    const [showBudgetModal, setShowBudgetModal] = useState(false);
+    const [editingBudgetCat, setEditingBudgetCat] = useState(null);
+    const [showNotifications, setShowNotifications] = useState(false);
 
-  // Filters
-  const [selectedMonth, setSelectedMonth] = useState(() =>
-    new Date().toISOString().slice(0, 7),
-  );
-  const [expenseCategoryFilter, setExpenseCategoryFilter] = useState("all");
-  const [incomeSourceFilter, setIncomeSourceFilter] = useState("all");
+    // Form inputs for Add/Edit
+    const [formAmount, setFormAmount] = useState("");
+    const [formName, setFormName] = useState("");
+    const [formCategory, setFormCategory] = useState("food");
+    const [formSource, setFormSource] = useState("Salary");
+    const [formDescription, setFormDescription] = useState("");
+    const [formDate, setFormDate] = useState(() => new Date().toISOString().slice(0, 10));
+    const [formStatus, setFormStatus] = useState("Completed");
+    const [formError, setFormError] = useState("");
 
-  // Modal States
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [addModalType, setAddModalType] = useState("expense"); // 'expense' | 'income'
-  const [editingItem, setEditingItem] = useState(null);
-  const [deletingItem, setDeletingItem] = useState(null);
-  const [showBudgetModal, setShowBudgetModal] = useState(false);
-  const [editingBudgetCat, setEditingBudgetCat] = useState(null);
-  const [showNotifications, setShowNotifications] = useState(false);
+    // Auth Form State
+    const [loginUsername, setLoginUsername] = useState("");
+    const [loginPassword, setLoginPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [loginError, setLoginError] = useState("");
 
-  // Form inputs for Add/Edit
-  const [formAmount, setFormAmount] = useState("");
-  const [formName, setFormName] = useState("");
-  const [formCategory, setFormCategory] = useState("food");
-  const [formSource, setFormSource] = useState("Salary");
-  const [formDescription, setFormDescription] = useState("");
-  const [formDate, setFormDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
-  const [formStatus, setFormStatus] = useState("Completed");
-  const [formError, setFormError] = useState("");
+    // Budget Edit Form
+    const [formBudgetAmount, setFormBudgetAmount] = useState("");
 
-  // Auth Form State
-  const [loginUsername, setLoginUsername] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState("");
+    // -------------------------------------------------------------
+    // Data Loading & Refresh
+    // -------------------------------------------------------------
+    const refreshAllData = async () => {
+        try {
+            await initDatabaseDefaults();
+            let activeClientId = null;
+            try {
+                const savedStr = localStorage.getItem("pocketwise_active_user");
+                if (savedStr) {
+                    const parsed = JSON.parse(savedStr);
+                    activeClientId = parsed?.client_id;
+                }
+            } catch {}
 
-  // Reset Password Form State
-  const [resetUser, setResetUser] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [resetMessage, setResetMessage] = useState("");
+            const [c, exp, inc, sav, bud] = await Promise.all([
+                getClient(activeClientId),
+                getExpenses(),
+                getIncomes(),
+                getSavings(),
+                getBudgets(selectedMonth),
+            ]);
+            if (c) {
+                setClient(c);
+            }
+            setExpensesList(exp || []);
+            setIncomesList(inc || []);
+            setSavingsList(sav || []);
+            setBudgetsList(bud || []);
+        } catch (err) {
+            console.error("Dexie loading error:", err);
+        }
+    };
 
-  // Budget Edit Form
-  const [formBudgetAmount, setFormBudgetAmount] = useState("");
+    useEffect(() => {
+        (async () => {
+            await refreshAllData();
+            setLoading(false);
+        })();
+    }, [selectedMonth]);
 
-  // -------------------------------------------------------------
-  // Data Loading & Refresh
-  // -------------------------------------------------------------
-  const refreshAllData = async () => {
-    try {
-      await initDatabaseDefaults();
-      const [c, exp, inc, sav, bud] = await Promise.all([
-        getClient(),
-        getExpenses(),
-        getIncomes(),
-        getSavings(),
-        getBudgets(selectedMonth),
-      ]);
-      setClient(c);
-      setExpensesList(exp || []);
-      setIncomesList(inc || []);
-      setSavingsList(sav || []);
-      setBudgetsList(bud || []);
-    } catch (err) {
-      console.error("Dexie loading error:", err);
-    }
-  };
-}
-
-useEffect(() => {
-  (async () => {
-    await refreshAllData();
-    setLoading(false);
-  })();
-}, [selectedMonth]);
-
-// -------------------------------------------------------------
+    // -------------------------------------------------------------
     // Financial Metrics Calculations (SRS 2.2.8, 2.2.9, 2.2.11)
     // -------------------------------------------------------------
     const metrics = useMemo(() => {
@@ -179,7 +191,7 @@ useEffect(() => {
         const currentIncomes = incomesList.filter((i) => !i.isDeleted && (i.date || "").startsWith(selectedMonth));
         const currentSavings = savingsList.filter((s) => !s.isDeleted);
 
-         // Sum completed items (completed items count toward financial totals as per UI notes)
+        // Sum completed items (completed items count toward financial totals as per UI notes)
         const totalCompletedExpenses = currentExpenses
             .filter((e) => e.status !== "Pending")
             .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
@@ -187,10 +199,10 @@ useEffect(() => {
         const totalCompletedIncome = currentIncomes
             .filter((i) => i.status !== "Pending")
             .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-        
+
         const totalSavings = currentSavings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-         // SRS 2.2.9: Remaining Balance = Total Income - Total Expenses
+        // SRS 2.2.9: Remaining Balance = Total Income - Total Expenses
         const netBalance = totalCompletedIncome - totalCompletedExpenses;
 
         // Total Planned Budget
@@ -206,8 +218,7 @@ useEffect(() => {
         const currentDay = year === now.getFullYear() && month === now.getMonth() + 1 ? now.getDate() : totalDaysInMonth;
         const daysRemaining = Math.max(0, totalDaysInMonth - currentDay);
 
-      
-         // Average Daily Spending
+        // Average Daily Spending
         const dailySpend = currentDay > 0 ? totalCompletedExpenses / currentDay : 0;
 
         // Savings Target & Goal Progress (Default Target: ₱5,000)
@@ -225,7 +236,7 @@ useEffect(() => {
             categorySpending[cat] = (categorySpending[cat] || 0) + (Number(exp.amount) || 0);
         });
 
-      // Notifications / Budget Warnings (SRS 2.2.8)
+        // Notifications / Budget Warnings (SRS 2.2.8)
         const alerts = [];
         budgetsList.forEach((b) => {
             const spent = categorySpending[b.category_id] || 0;
@@ -267,8 +278,7 @@ useEffect(() => {
         };
     }, [expensesList, incomesList, savingsList, budgetsList, selectedMonth, client]);
 
-
-     // -------------------------------------------------------------
+    // -------------------------------------------------------------
     // Handlers: Authentication (SRS 2.2.1 & Screenshots 6 & 7)
     // -------------------------------------------------------------
     const handleLogin = async (e) => {
@@ -402,9 +412,9 @@ useEffect(() => {
         }
         setDeletingItem(null);
         await refreshAllData();
-};
-    
- // -------------------------------------------------------------
+    };
+
+    // -------------------------------------------------------------
     // Handlers: Export CSV (SRS 4.1 & Image 8)
     // -------------------------------------------------------------
     const exportCSV = (type = "expense") => {
@@ -434,8 +444,7 @@ useEffect(() => {
         document.body.removeChild(link);
     };
 
-
- // -------------------------------------------------------------
+    // -------------------------------------------------------------
     // Navigation Label helper
     // -------------------------------------------------------------
     const activeTabLabel = useMemo(() => {
@@ -455,3 +464,118 @@ useEffect(() => {
         }
     }, [activeTab]);
 
+    // -------------------------------------------------------------
+    // RENDER: Auth Screen (Matching Screenshot 6 & 7 & Register)
+    // -------------------------------------------------------------
+    if (!isLoggedIn) {
+        if (authView === "register") {
+            return (
+                <Register
+                    onBackToLogin={() => setAuthView("login")}
+                    onRegisterSuccess={(newClient) => {
+                        setClient(newClient);
+                        setIsLoggedIn(true);
+                        try {
+                            localStorage.setItem("pocketwise_active_user", JSON.stringify(newClient));
+                            localStorage.setItem("pocketwise_is_logged_in", "true");
+                        } catch (err) {
+                            console.error("Storage error:", err);
+                        }
+                    }}
+                />
+            );
+        }
+
+        if (authView === "reset") {
+            return (
+                <ResetPassword
+                    onBackToLogin={() => setAuthView("login")}
+                />
+            );
+        }
+
+        // Default Login Screen (Image 6)
+        return (
+            <div className="min-h-screen bg-[#F6F8FC] flex flex-col items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
+                <div className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-4">
+                            <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
+                                <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+                            </svg>
+                        </div>
+                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Welcome back</h2>
+                        <p className="text-xs text-slate-400 mt-1">Log in to your Pocketwise account</p>
+                    </div>
+
+                    {loginError && (
+                        <div className="mt-4 p-2.5 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-xs font-semibold">
+                            {loginError}
+                        </div>
+                    )}
+
+                    <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+                        <div>
+                            <label className="text-xs font-bold text-slate-700 block mb-1">Username</label>
+                            <input
+                                type="text"
+                                placeholder="Enter your username"
+                                value={loginUsername}
+                                onChange={(e) => setLoginUsername(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <label className="text-xs font-bold text-slate-700 block mb-1">Password</label>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder="Enter your password"
+                                    value={loginPassword}
+                                    onChange={(e) => setLoginPassword(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                                >
+                                    {showPassword ? "🙈" : "👁️"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] text-white font-bold text-xs shadow-md shadow-indigo-500/25 active:scale-98 transition mt-2"
+                        >
+                            Login
+                        </button>
+
+                        <div className="pt-2 text-center">
+                            <button
+                                type="button"
+                                onClick={() => setAuthView("reset")}
+                                className="text-xs text-indigo-600 font-semibold hover:underline"
+                            >
+                                Forgot password?
+                            </button>
+                        </div>
+                        <p className="text-center text-xs text-slate-400 mt-3">
+                            Don't have an account?{" "}
+                            <button
+                                type="button"
+                                onClick={() => setAuthView("register")}
+                                className="text-indigo-600 font-semibold hover:underline"
+                            >
+                                Register here
+                            </button>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        );
+    }
