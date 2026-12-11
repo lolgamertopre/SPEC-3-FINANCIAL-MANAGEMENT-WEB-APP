@@ -146,40 +146,59 @@ export default function PocketwiseApp() {
     // -------------------------------------------------------------
     const refreshAllData = async () => {
         try {
-            await initDatabaseDefaults();
+            await Promise.race([
+                initDatabaseDefaults(),
+                new Promise((_, reject) => {
+                    setTimeout(() => reject(new Error("Database startup timed out. Loading default data.")), 8000);
+                }),
+            ]);
+
             let activeClientId = null;
             try {
                 const savedStr = localStorage.getItem("pocketwise_active_user");
                 if (savedStr) {
                     const parsed = JSON.parse(savedStr);
-                    activeClientId = parsed?.client_id;
+                    activeClientId = parsed?.client_id || null;
                 }
-            } catch {}
+            } catch (err) {
+                console.error("Failed to read active client:", err);
+            }
 
-            const [c, exp, inc, sav, bud] = await Promise.all([
+            const [activeClient, exp, inc, sav, bud] = await Promise.all([
                 getClient(activeClientId),
                 getExpenses(),
                 getIncomes(),
                 getSavings(),
                 getBudgets(selectedMonth),
             ]);
-            if (c) {
-                setClient(c);
+            if (activeClient) {
+                setClient(activeClient);
             }
             setExpensesList(exp || []);
             setIncomesList(inc || []);
             setSavingsList(sav || []);
             setBudgetsList(bud || []);
         } catch (err) {
-            console.error("Dexie loading error:", err);
+            console.error("Dexie database load error:", err);
         }
     };
 
     useEffect(() => {
+        let isMounted = true;
+
         (async () => {
-            await refreshAllData();
-            setLoading(false);
+            try {
+                await refreshAllData();
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
         })();
+
+        return () => {
+            isMounted = false;
+        };
     }, [selectedMonth]);
 
     // -------------------------------------------------------------
@@ -580,7 +599,6 @@ export default function PocketwiseApp() {
         );
     }
 
-
     // -------------------------------------------------------------
     // RENDER: Main Application
     // -------------------------------------------------------------
@@ -647,9 +665,8 @@ export default function PocketwiseApp() {
                     </div>
                 </div>
             </header>
-            
 
-             {/* =========================================================
+            {/* =========================================================
                 MAIN CONTENT BODY
             ========================================================= */}
             <main className="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-28">
@@ -758,8 +775,7 @@ export default function PocketwiseApp() {
                             </div>
                         </div>
 
-                        
-                         {/* Savings Progress Card (Matching Image 2) */}
+                        {/* Savings Progress Card (Matching Image 2) */}
                         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
                             <div className="flex items-center justify-between">
                                 <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Savings Progress</span>
@@ -801,7 +817,6 @@ export default function PocketwiseApp() {
                         </div>
 
                         {/* Recent Transactions Feed */}
-
                         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-xs font-extrabold text-slate-900">Recent Activity</span>
@@ -857,7 +872,7 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
-                              {/* -----------------------------------------------------
+                {/* -----------------------------------------------------
                     TAB 2: EXPENSES (Matching Image 3)
                 ----------------------------------------------------- */}
                 {activeTab === "expenses" && (
@@ -923,7 +938,7 @@ export default function PocketwiseApp() {
                             </div>
                         </div>
 
-                         {/* Expense Items List */}
+                        {/* Expense Items List */}
                         <div className="bg-white rounded-3xl p-4 border border-slate-100 shadow-xs space-y-3">
                             {metrics.currentExpenses
                                 .filter((e) => (expenseCategoryFilter === "all" ? true : e.category_id === expenseCategoryFilter))
@@ -983,7 +998,7 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
-                               {/* -----------------------------------------------------
+                {/* -----------------------------------------------------
                     TAB 3: INCOME
                 ----------------------------------------------------- */}
                 {activeTab === "income" && (
@@ -1063,8 +1078,7 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
-
-                 {/* -----------------------------------------------------
+                {/* -----------------------------------------------------
                     TAB 4: REPORTS / INSIGHTS (Matching Image 8)
                 ----------------------------------------------------- */}
                 {activeTab === "reports" && (
@@ -1185,7 +1199,7 @@ export default function PocketwiseApp() {
                     </div>
                 )}
 
-                             {/* -----------------------------------------------------
+                {/* -----------------------------------------------------
                     TAB 5: SETTINGS / PROFILE
                 ----------------------------------------------------- */}
                 {activeTab === "settings" && (
@@ -1316,8 +1330,7 @@ export default function PocketwiseApp() {
                 )}
             </main>
 
-
-             {/* =========================================================
+            {/* =========================================================
                 BOTTOM NAVIGATION BAR (Matching Screenshot 3 & 5)
             ========================================================= */}
             <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-100 max-w-md mx-auto px-2 py-1.5 flex items-center justify-around shadow-lg">
@@ -1383,7 +1396,7 @@ export default function PocketwiseApp() {
                 </button>
             </nav>
 
-             {/* =========================================================
+            {/* =========================================================
                 BOTTOM SHEET MODAL: ADD / EDIT TRANSACTION (Image 4)
             ========================================================= */}
             {showAddModal && (
@@ -1531,5 +1544,135 @@ export default function PocketwiseApp() {
                 </div>
             )}
 
-            
+            {/* =========================================================
+                MODAL: DELETE CONFIRMATION (SRS 2.2.6)
+            ========================================================= */}
+            {deletingItem && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-in">
+                    <div className="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl text-center">
+                        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                            🗑️
+                        </div>
+                        <h4 className="text-base font-extrabold text-slate-900">Delete Record?</h4>
+                        <p className="text-xs text-slate-400 mt-1 mb-5">
+                            Are you sure you want to permanently delete{" "}
+                            <strong>{deletingItem.name || deletingItem.source}</strong> ({formatCurrency(deletingItem.amount)})?
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setDeletingItem(null)}
+                                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDeleteConfirm}
+                                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-500/20"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
+            {/* =========================================================
+                MODAL: CATEGORY BUDGET LIMIT (SRS 2.2.7)
+            ========================================================= */}
+            {showBudgetModal && editingBudgetCat && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-in">
+                    <div className="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl">
+                        <h4 className="text-base font-extrabold text-slate-900">Set {editingBudgetCat.category_name} Budget</h4>
+                        <p className="text-xs text-slate-400 mt-0.5 mb-4">Set your monthly planned spending limit.</p>
+
+                        <div className="relative mb-4">
+                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">₱</span>
+                            <input
+                                type="number"
+                                value={formBudgetAmount}
+                                onChange={(e) => setFormBudgetAmount(e.target.value)}
+                                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                autoFocus
+                            />
+                        </div>
+
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowBudgetModal(false)}
+                                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    await setCategoryBudget(editingBudgetCat.category_id, formBudgetAmount, selectedMonth);
+                                    await refreshAllData();
+                                    setShowBudgetModal(false);
+                                }}
+                                className="flex-1 py-2.5 rounded-xl bg-[#6366F1] text-white font-bold text-xs shadow-md shadow-indigo-500/25"
+                            >
+                                Save Limit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* =========================================================
+                MODAL: NOTIFICATIONS & BUDGET WARNINGS (SRS 2.2.8)
+            ========================================================= */}
+            {showNotifications && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-in">
+                    <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                            <div className="flex items-center gap-2">
+                                <span className="text-lg">🔔</span>
+                                <h4 className="text-base font-extrabold text-slate-900">Budget Notifications</h4>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowNotifications(false)}
+                                className="text-slate-400 hover:text-slate-600 font-bold text-xs"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {metrics.alerts.length === 0 ? (
+                            <div className="text-center py-8 text-xs text-slate-400">
+                                ✓ All categories are within healthy budget limits!
+                            </div>
+                        ) : (
+                            <div className="space-y-2.5 max-h-60 overflow-y-auto">
+                                {metrics.alerts.map((alt, idx) => (
+                                    <div
+                                        key={idx}
+                                        className={`p-3 rounded-2xl border text-xs ${alt.type === "exceeded"
+                                                ? "bg-rose-50 border-rose-200 text-rose-800"
+                                                : "bg-amber-50 border-amber-200 text-amber-800"
+                                            }`}
+                                    >
+                                        <div className="font-extrabold">{alt.title}</div>
+                                        <div className="text-[11px] mt-0.5 opacity-90">{alt.message}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => setShowNotifications(false)}
+                            className="w-full mt-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs"
+                        >
+                            Got it
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
