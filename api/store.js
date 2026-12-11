@@ -21,13 +21,13 @@ function getSafeDbFilePath() {
             if (!fs.existsSync(tmpDir)) {
                 fs.mkdirSync(tmpDir, { recursive: true });
             }
-        } catch (_) { }
+        } catch (_) {}
         const tmpDbFile = path.join(tmpDir, 'database.json');
         try {
             if (fs.existsSync(DB_FILE) && !fs.existsSync(tmpDbFile)) {
                 fs.copyFileSync(DB_FILE, tmpDbFile);
             }
-        } catch (_) { }
+        } catch (_) {}
         return tmpDbFile;
     }
 }
@@ -58,8 +58,6 @@ function getDefaultData() {
             { category_id: 'personal', category_name: 'Personal Needs', emoji: '🧴', color: '#EC4899', defaultBudget: 2000 },
             { category_id: 'others', category_name: 'Others', emoji: '🏷️', color: '#64748B', defaultBudget: 1000 },
         ],
-
-        // expense to store CRUD methods
         expenses: [
             {
                 expense_id: 101,
@@ -280,38 +278,7 @@ class ServerStore {
         return data.expenses[idx];
     }
 
-    // expense module 
-
-    updateExpense(id, updates) {
-        const data = this.read();
-        data.expenses = data.expenses || [];
-        const idx = data.expenses.findIndex((e) => String(e.expense_id) === String(id));
-        if (idx === -1) return null;
-        data.expenses[idx] = {
-            ...data.expenses[idx],
-            ...updates,
-            amount: updates.amount !== undefined ? Number(updates.amount) : data.expenses[idx].amount,
-            updatedAt: new Date().toISOString(),
-            syncStatus: 'synced',
-        };
-        this.logAudit('EXPENSE_UPDATED_API', data.expenses[idx]);
-        this.write(data);
-        return data.expenses[idx];
-    }
-
-    deleteExpense(id) {
-        const data = this.read();
-        data.expenses = data.expenses || [];
-        const idx = data.expenses.findIndex((e) => String(e.expense_id) === String(id));
-        if (idx === -1) return null;
-        data.expenses[idx].isDeleted = 1;
-        data.expenses[idx].deletedAt = new Date().toISOString();
-        data.expenses[idx].updatedAt = new Date().toISOString();
-        this.logAudit('EXPENSE_DELETED_API', { expense_id: id });
-        this.write(data);
-        return data.expenses[idx];
-    }
-    // --- FIx income endpoint and record id ---
+    // --- INCOMES ---
     getIncomes() {
         const data = this.read();
         return (data.incomes || []).filter((i) => !i.isDeleted);
@@ -372,7 +339,6 @@ class ServerStore {
         return data.incomes[idx];
     }
 
-
     // --- SAVINGS ---
     getSavings() {
         const data = this.read();
@@ -402,7 +368,7 @@ class ServerStore {
         this.write(data);
         return newSavings;
     }
-    // ---- this hash update savings ---
+
     updateSavings(id, updates) {
         const data = this.read();
         data.savings = data.savings || [];
@@ -540,7 +506,7 @@ class ServerStore {
         return log;
     }
 
-    // --- the income upthis is date --- 
+    // --- BATCH 2-WAY SYNC ---
     syncBatch(payload) {
         const data = this.read();
         const incomingExpenses = payload.expenses || [];
@@ -582,7 +548,17 @@ class ServerStore {
             } else {
                 data.savings.push(prepared);
             }
-        );
+        });
+
+        // Merge Logs
+        data.auditLogs = data.auditLogs || [];
+        incomingLogs.forEach((log) => {
+            const exists = data.auditLogs.some((l) => l.logId === log.logId);
+            if (!exists) {
+                data.auditLogs.unshift({ ...log, syncStatus: 'synced' });
+            }
+        });
+
         this.write(data);
 
         return {
@@ -604,15 +580,6 @@ class ServerStore {
         this.write(defaults);
         return defaults;
     }
-};
-    }
-
-// Reset database
-reset() {
-    const defaults = getDefaultData();
-    this.write(defaults);
-    return defaults;
-}
 }
 
 export const serverStore = new ServerStore();
