@@ -90,14 +90,14 @@ export async function handleApiRequest(req, res) {
             });
         }
 
-        // 2. BATCHY SYNC: POST /api/sync (Finalize GET and PUT owner API routes)
+        // 2. BATCH 2-WAY SYNC: POST /api/sync
         if (pathname === '/api/sync' && method === 'POST') {
             const body = await parseBody(req);
             const syncResult = serverStore.syncBatch(body);
             return sendJson(res, 200, syncResult);
         }
 
-        // 3. FINANCIAL SUMMARY fix validation and Get method to be able to get the income reduce syntax amount 
+        // 3. FINANCIAL SUMMARY: GET /api/summary
         if (pathname === '/api/summary' && method === 'GET') {
             const month = url.searchParams.get('month') || new Date().toISOString().slice(0, 7);
             const expenses = serverStore.getExpenses();
@@ -183,7 +183,7 @@ export async function handleApiRequest(req, res) {
         if (pathname === '/api/expenses') {
             if (method === 'GET') {
                 return sendJson(res, 200, { expenses: serverStore.getExpenses() });
-            }  // implement GET all expenses endpoint and filtering
+            }
             if (method === 'POST') {
                 const body = await parseBody(req);
                 const created = serverStore.addExpense(body);
@@ -204,7 +204,6 @@ export async function handleApiRequest(req, res) {
                 return sendJson(res, 200, { success: true, deletedId: id });
             }
         }
-
 
         // 9. INCOMES REST CRUD: /api/incomes
         if (pathname === '/api/incomes') {
@@ -271,6 +270,12 @@ export async function handleApiRequest(req, res) {
             }
         }
 
+        // 12. CLIENT PROFILE & AUTH: /api/auth
+        if (pathname === '/api/auth/login' && method === 'POST') {
+            const body = await parseBody(req);
+            const authResult = serverStore.verifyAuth(body.username, body.password);
+            return sendJson(res, authResult.authenticated ? 200 : 401, authResult);
+        }
         if (pathname === '/api/auth/profile') {
             if (method === 'GET') {
                 return sendJson(res, 200, { client: serverStore.getClient() });
@@ -293,5 +298,16 @@ export async function handleApiRequest(req, res) {
             return sendJson(res, 200, { success: true, message: 'Database reset to demo defaults', fresh });
         }
 
+        // Unknown /api route
+        sendJson(res, 404, { error: 'API route not found', requestedPath: pathname });
+        return true;
+    } catch (err) {
+        console.error('API Router Error:', err);
+        sendJson(res, 500, { error: 'Internal Server Error', message: err.message });
+        return true;
+    }
+}
 
-
+export default async function handler(req, res) {
+    return handleApiRequest(req, res);
+}
