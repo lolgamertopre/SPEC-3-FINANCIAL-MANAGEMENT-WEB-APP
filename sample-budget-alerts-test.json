@@ -1,0 +1,31 @@
+{
+  "module": "Budget Status & 70% Alarm",
+  "testedBy": "Rey",
+  "monthlyBudget": 10000,
+  "checkpoints": [
+    {
+      "spent": 4000,
+      "percentage": 40,
+      "expectedStatus": "safe",
+      "trigger70Alarm": false
+    },
+    {
+      "spent": 7000,
+      "percentage": 70,
+      "expectedStatus": "warning",
+      "trigger70Alarm": true
+    },
+    {
+      "spent": 8500,
+      "percentage": 85,
+      "expectedStatus": "warning",
+      "trigger70Alarm": true
+    },
+    {
+      "spent": 10500,
+      "percentage": 105,
+      "expectedStatus": "exceeded",
+      "trigger70Alarm": true
+    }
+  ]
+}
