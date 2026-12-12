@@ -1,0 +1,24 @@
+{
+  "module": "Savings & Financial Summary",
+  "testedBy": "Rey",
+  "savingsGoals": [
+    {
+      "goalName": "Emergency Fund",
+      "target": 20000,
+      "saved": 5000,
+      "expectedProgressPct": 25
+    },
+    {
+      "goalName": "Laptop Upgrade",
+      "target": 30000,
+      "saved": 15000,
+      "expectedProgressPct": 50
+    }
+  ],
+  "expectedSummary": {
+    "totalIncome": 18500,
+    "totalExpense": 3649,
+    "totalSavings": 20000,
+    "netBalance": -5149
+  }
+}
