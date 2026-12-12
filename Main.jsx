@@ -44,6 +44,21 @@ function formatDateDisplay(isoString) {
     }
 }
 
+function shiftMonth(monthKey, offset) {
+    const [year, month] = String(monthKey).split("-").map(Number);
+    if (!Number.isInteger(year) || !Number.isInteger(month)) return monthKey;
+
+    const date = new Date(year, month - 1 + offset, 1);
+    const nextYear = date.getFullYear();
+    const nextMonth = String(date.getMonth() + 1).padStart(2, "0");
+    return `${nextYear}-${nextMonth}`;
+}
+
+function getCurrentMonthKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export default function PocketwiseApp() {
     // -------------------------------------------------------------
     // Core State & Persistent Session
@@ -109,7 +124,7 @@ export default function PocketwiseApp() {
     const [loading, setLoading] = useState(true);
 
     // Filters
-    const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
+    const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthKey);
     const [expenseCategoryFilter, setExpenseCategoryFilter] = useState("all");
     const [incomeSourceFilter, setIncomeSourceFilter] = useState("all");
 
@@ -1108,29 +1123,25 @@ export default function PocketwiseApp() {
                             <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-100 mt-4">
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        const [y, m] = selectedMonth.split("-").map(Number);
-                                        const prev = new Date(y, m - 2, 1);
-                                        setSelectedMonth(prev.toISOString().slice(0, 7));
-                                    }}
-                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs"
+                                    onClick={() => setSelectedMonth((currentMonth) => shiftMonth(currentMonth, -1))}
+                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs active:scale-95 transition"
+                                    aria-label="Previous month"
+                                    title="Previous month"
                                 >
                                     ‹
                                 </button>
                                 <div className="text-center">
                                     <div className="text-[10px] font-bold text-slate-400 uppercase">REPORT MONTH</div>
                                     <div className="text-xs font-black text-slate-900">
-                                        {new Date(selectedMonth + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                                        {new Date(`${selectedMonth}-01T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                                     </div>
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        const [y, m] = selectedMonth.split("-").map(Number);
-                                        const next = new Date(y, m, 1);
-                                        setSelectedMonth(next.toISOString().slice(0, 7));
-                                    }}
-                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs"
+                                    onClick={() => setSelectedMonth((currentMonth) => shiftMonth(currentMonth, 1))}
+                                    className="w-8 h-8 rounded-xl bg-white text-slate-600 font-bold flex items-center justify-center shadow-xs active:scale-95 transition"
+                                    aria-label="Next month"
+                                    title="Next month"
                                 >
                                     ›
                                 </button>
