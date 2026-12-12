@@ -180,9 +180,9 @@ export async function initDatabaseDefaults() {
 
     // 4. Seed default sample data if completely empty
     const [expenseCount, incomeCount, savingsCount] = await Promise.all([
-        db.expenses.count(),
-        db.incomes.count(),
-        db.savings.count(),
+        db.expenses.filter((entry) => (entry.client_id || 'client_1') === 'client_1').count(),
+        db.incomes.filter((entry) => (entry.client_id || 'client_1') === 'client_1').count(),
+        db.savings.filter((entry) => (entry.owner_id || 'client_1') === 'client_1').count(),
     ]);
 
     if (expenseCount === 0 && incomeCount === 0) {
@@ -361,9 +361,9 @@ export async function initDatabaseDefaults() {
 // ==========================================
 // CRUD OPERATIONS: EXPENSES (SRS 2.2.3, 2.2.5, 2.2.6)
 // ==========================================
-export async function getExpenses() {
+export async function getExpenses(clientId = 'client_1') {
     return await db.expenses
-        .filter((e) => !e.isDeleted)
+        .filter((e) => !e.isDeleted && (e.client_id || 'client_1') === clientId)
         .reverse()
         .sortBy('date');
 }
@@ -445,9 +445,9 @@ export async function deleteExpense(expense_id) {
 // ==========================================
 // CRUD OPERATIONS: INCOME (SRS 2.2.2, 2.2.5, 2.2.6)
 // ==========================================
-export async function getIncomes() {
+export async function getIncomes(clientId = 'client_1') {
     return await db.incomes
-        .filter((i) => !i.isDeleted)
+        .filter((i) => !i.isDeleted && (i.client_id || 'client_1') === clientId)
         .reverse()
         .sortBy('date');
 }
@@ -525,9 +525,9 @@ export async function deleteIncome(income_id) {
 // ==========================================
 // CRUD OPERATIONS: SAVINGS (SRS 2.2.10, 2.5)
 // ==========================================
-export async function getSavings() {
+export async function getSavings(clientId = 'client_1') {
     return await db.savings
-        .filter((s) => !s.isDeleted)
+        .filter((s) => !s.isDeleted && (s.owner_id || 'client_1') === clientId)
         .reverse()
         .sortBy('date');
 }
@@ -581,14 +581,16 @@ export async function deleteSavings(savings_id) {
 // ==========================================
 // CRUD OPERATIONS: BUDGETS (SRS 2.2.7, 2.2.8, 2.5)
 // ==========================================
-export async function getBudgets(month) {
+export async function getBudgets(month, clientId = 'client_1') {
     const m = month || new Date().toISOString().slice(0, 7);
-    const list = await db.budgets.where('month').equals(m).toArray();
+    const list = await db.budgets
+        .filter((budget) => budget.month === m && (budget.client_id || 'client_1') === clientId)
+        .toArray();
     if (list.length === 0) {
         // Return default budgets
         return SRS_CATEGORIES.map((c) => ({
-            budget_id: `budget_${c.category_id}_${m}`,
-            client_id: 'client_1',
+            budget_id: `budget_${clientId}_${c.category_id}_${m}`,
+            client_id: clientId,
             category_id: c.category_id,
             budget_amount: c.defaultBudget,
             month: m,
@@ -597,11 +599,11 @@ export async function getBudgets(month) {
     return list;
 }
 
-export async function setCategoryBudget(category_id, amount, month) {
+export async function setCategoryBudget(category_id, amount, month, clientId = 'client_1') {
     const m = month || new Date().toISOString().slice(0, 7);
     const budgetItem = {
-        budget_id: `budget_${category_id}_${m}`,
-        client_id: 'client_1',
+        budget_id: `budget_${clientId}_${category_id}_${m}`,
+        client_id: clientId,
         category_id,
         budget_amount: Number(amount) || 0,
         month: m,

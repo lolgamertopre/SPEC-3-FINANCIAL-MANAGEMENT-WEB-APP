@@ -182,10 +182,10 @@ export default function PocketwiseApp() {
 
             const [activeClient, exp, inc, sav, bud] = await Promise.all([
                 getClient(activeClientId),
-                getExpenses(),
-                getIncomes(),
-                getSavings(),
-                getBudgets(selectedMonth),
+                getExpenses(activeClientId || "client_1"),
+                getIncomes(activeClientId || "client_1"),
+                getSavings(activeClientId || "client_1"),
+                getBudgets(selectedMonth, activeClientId || "client_1"),
             ]);
             if (activeClient) {
                 setClient(activeClient);
@@ -410,6 +410,7 @@ export default function PocketwiseApp() {
                     date: dateIso,
                     description: formDescription.trim(),
                     status: formStatus,
+                    client_id: client?.client_id || "client_1",
                 });
             }
         } else {
@@ -430,6 +431,7 @@ export default function PocketwiseApp() {
                     date: dateIso,
                     description: formDescription.trim(),
                     status: formStatus,
+                    client_id: client?.client_id || "client_1",
                 });
             }
         }
@@ -1660,7 +1662,12 @@ export default function PocketwiseApp() {
                             <button
                                 type="button"
                                 onClick={async () => {
-                                    await setCategoryBudget(editingBudgetCat.category_id, formBudgetAmount, selectedMonth);
+                                    await setCategoryBudget(
+                                        editingBudgetCat.category_id,
+                                        formBudgetAmount,
+                                        selectedMonth,
+                                        client?.client_id || "client_1"
+                                    );
                                     await refreshAllData();
                                     setShowBudgetModal(false);
                                 }}
