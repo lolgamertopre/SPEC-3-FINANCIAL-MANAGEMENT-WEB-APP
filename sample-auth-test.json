@@ -1,0 +1,30 @@
+{
+  "module": "Authentication & Owner Account",
+  "testedBy": "Rey",
+  "testCases": [
+    {
+      "id": "AUTH-01",
+      "scenario": "Valid owner login",
+      "expectedStatus": 200,
+      "expectedResult": "Session token issued"
+    },
+    {
+      "id": "AUTH-02",
+      "scenario": "Invalid password attempt",
+      "expectedStatus": 401,
+      "expectedResult": "Error message returned"
+    },
+    {
+      "id": "AUTH-03",
+      "scenario": "3 failed login attempts",
+      "expectedStatus": 429,
+      "expectedResult": "Account temporarily locked out"
+    },
+    {
+      "id": "AUTH-04",
+      "scenario": "Idle session timeout",
+      "expectedStatus": 401,
+      "expectedResult": "User redirected to login"
+    }
+  ]
+}
