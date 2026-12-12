@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Register from "./Register.jsx";
 import ResetPassword from "./ResetPassword.jsx";
+import Recovery from "./Recovery.jsx";
 import {
     SRS_CATEGORIES,
     INCOME_SOURCES,
@@ -79,7 +80,7 @@ export default function PocketwiseApp() {
         }
     });
     const [authView, setAuthView] = useState("login"); // 'login' | 'reset' | 'register'
-    const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings'
+    const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings' | 'recovery'
 
     // PWA Install Prompt State
     const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -493,6 +494,8 @@ export default function PocketwiseApp() {
                 return "Reports";
             case "settings":
                 return "Settings";
+            case "recovery":
+                return "Recovery";
             default:
                 return "Dashboard";
         }
@@ -1307,6 +1310,26 @@ export default function PocketwiseApp() {
                             </button>
                         </div>
 
+                        {/* Account Recovery Card */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg font-bold">
+                                    🔐
+                                </div>
+                                <div>
+                                    <div className="text-xs font-extrabold text-slate-900">Account Recovery</div>
+                                    <div className="text-[11px] text-slate-400">View registered accounts and recover passwords.</div>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab("recovery")}
+                                className="mt-3.5 w-full py-2.5 rounded-xl border border-indigo-200 text-indigo-600 font-bold text-xs hover:bg-indigo-50 transition"
+                            >
+                                Open Recovery
+                            </button>
+                        </div>
+
                         {/* Demo Data Reset Button */}
                         <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
                             <div className="text-xs font-extrabold text-slate-900 mb-1">Database Administration</div>
@@ -1338,6 +1361,23 @@ export default function PocketwiseApp() {
                             </button>
                         </div>
                     </div>
+                )}
+
+                {/* -----------------------------------------------------
+                    TAB 6: ACCOUNT RECOVERY
+                ----------------------------------------------------- */}
+                {activeTab === "recovery" && (
+                    <Recovery
+                        activeClient={client}
+                        onBack={() => setActiveTab("settings")}
+                        onRecovered={(updatedClient) => {
+                            if (client?.client_id === updatedClient.client_id) {
+                                setClient(updatedClient);
+                                localStorage.setItem("pocketwise_active_user", JSON.stringify(updatedClient));
+                            }
+                            refreshAllData();
+                        }}
+                    />
                 )}
             </main>
 

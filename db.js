@@ -638,6 +638,37 @@ export async function updateClientProfile(data) {
     return updated;
 }
 
+export async function getAllClients() {
+    await ensureDbOpen();
+    const clients = await db.clients.toArray();
+    return clients.sort((a, b) => {
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return bTime - aTime;
+    });
+}
+
+export async function recoverClientPassword(clientId, newPassword) {
+    await ensureDbOpen();
+
+    if (!clientId) {
+        return { success: false, message: 'Please select an account.' };
+    }
+    if (!newPassword || newPassword.length < 4) {
+        return { success: false, message: 'New password must be at least 4 characters long.' };
+    }
+
+    const client = await db.clients.get(clientId);
+    if (!client) {
+        return { success: false, message: 'The selected account could not be found.' };
+    }
+
+    const updated = { ...client, password: newPassword };
+    await db.clients.put(updated);
+    await logServerAudit('CLIENT_PASSWORD_RECOVERED', { client_id: clientId, username: client.username });
+    return { success: true, client: updated };
+}
+
 export async function registerClient({ name, username, email, password }) {
     await ensureDbOpen();
     const cleanUser = (username || '').trim().toLowerCase();
