@@ -1,0 +1,41 @@
+{
+  "module": "Income & Expense CRUD",
+  "testedBy": "Rey",
+  "sampleIncome": [
+    {
+      "id": "INC-01",
+      "source": "Monthly Allowance",
+      "amount": 15000,
+      "date": "2026-11-15"
+    },
+    {
+      "id": "INC-02",
+      "source": "Freelance Task",
+      "amount": 3500,
+      "date": "2026-11-18"
+    }
+  ],
+  "sampleExpenses": [
+    {
+      "id": "EXP-01",
+      "category": "Food",
+      "description": "Groceries",
+      "amount": 2200,
+      "date": "2026-11-16"
+    },
+    {
+      "id": "EXP-02",
+      "category": "Transport",
+      "description": "Jeepney & Commute",
+      "amount": 450,
+      "date": "2026-11-17"
+    },
+    {
+      "id": "EXP-03",
+      "category": "Utilities",
+      "description": "Internet Load",
+      "amount": 999,
+      "date": "2026-11-18"
+    }
+  ]
+}
