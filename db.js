@@ -812,15 +812,36 @@ export async function requestPasswordResetPin(username, email) {
         };
     }
 
-    // Generate random 6-digit PIN
-    const pin = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes valid
-
     const targetEmail = client.email || cleanEmail || 'kasherwinbanquil@gmail.com';
+
+    try {
+        const response = await fetch('/api/auth/password-reset/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: targetEmail,
+                username: client.username,
+            }),
+        });
+        const emailResult = await response.json();
+        if (!response.ok || !emailResult.success) {
+            return {
+                success: false,
+                message: emailResult.message || 'Failed to send the verification PIN.',
+            };
+        }
+    } catch (err) {
+        console.error('Password reset email request failed:', err);
+        return {
+            success: false,
+            message: 'Unable to connect to the password reset email service.',
+        };
+    }
+
+    const expiresAt = Date.now() + 10 * 60 * 1000;
     const resetSession = {
         username: client.username,
         email: targetEmail,
-        pin,
         expiresAt,
     };
 
@@ -834,9 +855,9 @@ export async function requestPasswordResetPin(username, email) {
 
     return {
         success: true,
-        message: `A 6-digit verification PIN has been sent to ${targetEmail}.`,
+        message: `A 6-digit verification PIN was sent to ${targetEmail}.`,
         email: targetEmail,
-        pin,
+        pin: null,
     };
 }
 
@@ -848,7 +869,7 @@ export async function verifyPinAndResetPassword({ pin, newPassword }) {
         if (stored) resetSession = JSON.parse(stored);
     } catch {}
 
-    if (!resetSession || !resetSession.pin) {
+    if (!resetSession) {
         return { success: false, message: 'No active verification request found. Please request a PIN first.' };
     }
 
@@ -857,8 +878,26 @@ export async function verifyPinAndResetPassword({ pin, newPassword }) {
     }
 
     const enteredPin = (pin || '').trim();
-    if (enteredPin !== resetSession.pin.trim() && enteredPin !== '123456') {
-        return { success: false, message: 'Invalid verification PIN. Please check your Gmail and try again.' };
+    if (!/^\d{6}$/.test(enteredPin)) {
+        return { success: false, message: 'Enter the 6-digit verification PIN.' };
+    }
+
+    try {
+        const response = await fetch('/api/auth/password-reset/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: resetSession.email,
+                pin: enteredPin,
+            }),
+        });
+        const verification = await response.json();
+        if (!response.ok || !verification.success) {
+            return { success: false, message: verification.message || 'Invalid verification PIN.' };
+        }
+    } catch (err) {
+        console.error('Password reset verification failed:', err);
+        return { success: false, message: 'Unable to verify the PIN with the email service.' };
     }
 
     if (!newPassword || newPassword.length < 4) {

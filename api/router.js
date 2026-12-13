@@ -1,6 +1,10 @@
 import { serverStore } from './store.js';
 import { getLiveExchangeRates, convertCurrency } from './ratesService.js';
 import { analyzeFinancialHealth, smartCategorize } from './aiService.js';
+import crypto from 'crypto';
+import nodemailer from 'nodemailer';
+
+const passwordResetCodes = new Map();
 
 // Helper to parse JSON body from request
 async function parseBody(req) {
@@ -285,6 +289,96 @@ export async function handleApiRequest(req, res) {
                 const updated = serverStore.updateClient(body);
                 return sendJson(res, 200, { client: updated });
             }
+        }
+
+        // Password reset PIN delivery through Gmail SMTP
+        if (pathname === '/api/auth/password-reset/request' && method === 'POST') {
+            const body = await parseBody(req);
+            const email = String(body.email || '').trim().toLowerCase();
+            const username = String(body.username || '').trim();
+
+            if (!email) {
+                return sendJson(res, 400, { success: false, message: 'Gmail address is required.' });
+            }
+
+            const gmailUser = process.env.GMAIL_USER;
+            const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+            if (!gmailUser || !gmailAppPassword) {
+                return sendJson(res, 503, {
+                    success: false,
+                    message: 'Gmail SMTP is not configured on the server.',
+                });
+            }
+
+            const pin = crypto.randomInt(100000, 1000000).toString();
+            passwordResetCodes.set(email, {
+                pin,
+                username,
+                expiresAt: Date.now() + 10 * 60 * 1000,
+            });
+
+            try {
+                const transporter = nodemailer.createTransport({
+                    service: 'gmail',
+                    auth: {
+                        user: gmailUser,
+                        pass: gmailAppPassword,
+                    },
+                });
+
+                await transporter.sendMail({
+                    from: `"Pocketwise Account Recovery" <${gmailUser}>`,
+                    to: email,
+                    subject: 'Pocketwise Password Reset PIN',
+                    text: `Your Pocketwise password reset PIN is ${pin}. It expires in 10 minutes.`,
+                    html: `
+                        <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px">
+                            <h2>Pocketwise Password Reset</h2>
+                            <p>Use this 6-digit PIN to reset your account password:</p>
+                            <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#4F46E5">${pin}</div>
+                            <p>This PIN expires in 10 minutes.</p>
+                            <p>If you did not request this code, ignore this email.</p>
+                        </div>
+                    `,
+                });
+
+                return sendJson(res, 200, {
+                    success: true,
+                    message: `A 6-digit verification PIN was sent to ${email}.`,
+                    email,
+                });
+            } catch (err) {
+                passwordResetCodes.delete(email);
+                console.error('Gmail PIN delivery error:', err);
+                return sendJson(res, 502, {
+                    success: false,
+                    message: 'The verification PIN could not be sent. Check Gmail SMTP settings.',
+                });
+            }
+        }
+
+        if (pathname === '/api/auth/password-reset/verify' && method === 'POST') {
+            const body = await parseBody(req);
+            const email = String(body.email || '').trim().toLowerCase();
+            const pin = String(body.pin || '').trim();
+            const resetCode = passwordResetCodes.get(email);
+
+            if (!resetCode || Date.now() > resetCode.expiresAt) {
+                if (resetCode) passwordResetCodes.delete(email);
+                return sendJson(res, 400, { success: false, message: 'The verification PIN has expired or was not requested.' });
+            }
+            if (!/^\d{6}$/.test(pin)) {
+                return sendJson(res, 400, { success: false, message: 'Enter the 6-digit verification PIN.' });
+            }
+            if (crypto.timingSafeEqual(Buffer.from(pin.padEnd(6, ' ')), Buffer.from(resetCode.pin.padEnd(6, ' '))) === false) {
+                return sendJson(res, 400, { success: false, message: 'Invalid verification PIN.' });
+            }
+
+            return sendJson(res, 200, {
+                success: true,
+                message: 'PIN verified.',
+                username: resetCode.username,
+            });
         }
 
         // 13. AUDIT LOGS: /api/audit-logs

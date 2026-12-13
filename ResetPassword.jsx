@@ -18,7 +18,6 @@ export default function ResetPassword({ onBackToLogin }) {
     // Status feedback
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
-    const [simulatedPin, setSimulatedPin] = useState(null);
     const [targetEmail, setTargetEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
@@ -41,7 +40,6 @@ export default function ResetPassword({ onBackToLogin }) {
             const res = await requestPasswordResetPin(cleanUser, cleanEmail);
             if (res.success) {
                 setTargetEmail(res.email);
-                setSimulatedPin(res.pin);
                 setSuccessMessage(`A 6-digit verification PIN has been sent to ${res.email}!`);
                 setStep(2);
             } else {
@@ -143,18 +141,6 @@ export default function ResetPassword({ onBackToLogin }) {
                 {successMessage && (
                     <div className="mt-4 p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-semibold">
                         {successMessage}
-                    </div>
-                )}
-
-                {/* Simulated / Testing PIN badge for convenience */}
-                {step === 2 && simulatedPin && (
-                    <div className="mt-3 p-2 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-between text-xs text-indigo-700">
-                        <span>
-                            📧 PIN sent to <strong>{targetEmail}</strong>:
-                        </span>
-                        <span className="font-mono font-extrabold bg-white px-2 py-0.5 rounded-lg border border-indigo-200 shadow-xs">
-                            {simulatedPin}
-                        </span>
                     </div>
                 )}
 
