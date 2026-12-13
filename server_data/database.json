@@ -63,50 +63,100 @@
     {
       "expense_id": 101,
       "client_id": "client_1",
-      "category_id": "bills",
-      "name": "Electric bill",
-      "amount": 2450,
-      "date": "2026-10-04T06:30:00.000Z",
-      "description": "Meralco electricity bill payment",
-      "isDeleted": 0,
+      "category_id": "food",
+      "name": "gigutom ko",
+      "amount": 90,
+      "date": "2026-12-13T06:30:00.000Z",
+      "description": "Snacks and merienda",
+      "status": "Completed",
+      "isDeleted": 1,
       "syncStatus": "synced",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:15.094Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     },
     {
       "expense_id": 102,
       "client_id": "client_1",
-      "category_id": "food",
-      "name": "Weekly groceries",
-      "amount": 860,
-      "date": "2026-10-03T03:15:00.000Z",
-      "description": "Supermarket vegetables and rice",
-      "isDeleted": 0,
+      "category_id": "shopping",
+      "name": "grocery",
+      "amount": 500,
+      "date": "2026-12-13T03:15:00.000Z",
+      "description": "Supermarket essentials",
+      "status": "Completed",
+      "isDeleted": 1,
       "syncStatus": "synced",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:17.838Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     },
     {
       "expense_id": 103,
       "client_id": "client_1",
       "category_id": "transport",
-      "name": "Fuel",
-      "amount": 320,
-      "date": "2026-10-02T00:45:00.000Z",
-      "description": "Gasoline for family vehicle",
-      "isDeleted": 0,
+      "name": "patfit",
+      "amount": 30,
+      "date": "2026-12-13T00:45:00.000Z",
+      "description": "Commute and jeepney fare",
+      "status": "Completed",
+      "isDeleted": 1,
       "syncStatus": "synced",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:18.927Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     },
     {
       "expense_id": 104,
       "client_id": "client_1",
-      "category_id": "shopping",
-      "name": "Household items",
-      "amount": 550,
-      "date": "2026-10-01T08:20:00.000Z",
-      "description": "Cleaning supplies and toiletries",
-      "isDeleted": 0,
+      "category_id": "food",
+      "name": "humba",
+      "amount": 50,
+      "date": "2026-12-13T04:20:00.000Z",
+      "description": "Lunch viand",
+      "status": "Completed",
+      "isDeleted": 1,
       "syncStatus": "synced",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:16.526Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
+    },
+    {
+      "expense_id": 105,
+      "client_id": "client_1",
+      "category_id": "bills",
+      "name": "Electric bill",
+      "amount": 2450,
+      "date": "2026-12-04T02:00:00.000Z",
+      "description": "Meralco electricity bill payment",
+      "status": "Completed",
+      "isDeleted": 1,
+      "syncStatus": "synced",
+      "deletedAt": "2026-12-13T05:25:23.470Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
+    },
+    {
+      "expense_id": 106,
+      "client_id": "client_1",
+      "category_id": "food",
+      "name": "Weekly groceries",
+      "amount": 860,
+      "date": "2026-12-08T08:00:00.000Z",
+      "description": "Vegetables, rice, and meat",
+      "status": "Completed",
+      "isDeleted": 1,
+      "syncStatus": "synced",
+      "deletedAt": "2026-12-13T05:25:21.710Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
+    },
+    {
+      "expense_id": 107,
+      "client_id": "client_1",
+      "category_id": "transport",
+      "name": "Fuel",
+      "amount": 320,
+      "date": "2026-12-10T01:30:00.000Z",
+      "description": "Gasoline for family vehicle",
+      "status": "Completed",
+      "isDeleted": 1,
+      "syncStatus": "synced",
+      "deletedAt": "2026-12-13T05:25:20.414Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     }
   ],
   "incomes": [
@@ -115,24 +165,39 @@
       "client_id": "client_1",
       "source": "Salary",
       "amount": 15000,
-      "date": "2026-10-01T01:00:00.000Z",
+      "date": "2026-12-01T01:00:00.000Z",
       "description": "Primary monthly salary payout",
+      "status": "Completed",
       "isDeleted": 1,
       "syncStatus": "synced",
-      "deletedAt": "2026-10-06T05:03:46.940Z",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:12.345Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     },
     {
       "income_id": 202,
       "client_id": "client_1",
       "source": "Business income",
       "amount": 5000,
-      "date": "2026-10-03T07:00:00.000Z",
+      "date": "2026-12-03T07:00:00.000Z",
       "description": "Online store earnings",
+      "status": "Completed",
       "isDeleted": 1,
       "syncStatus": "synced",
-      "deletedAt": "2026-10-06T05:03:45.888Z",
-      "updatedAt": "2026-10-24T09:49:29.654Z"
+      "deletedAt": "2026-12-13T05:25:09.350Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
+    },
+    {
+      "income_id": 203,
+      "client_id": "client_1",
+      "source": "Allowance",
+      "amount": 4500,
+      "date": "2026-12-07T02:00:00.000Z",
+      "description": "Monthly allowance",
+      "status": "Completed",
+      "isDeleted": 1,
+      "syncStatus": "synced",
+      "deletedAt": "2026-12-13T05:25:10.974Z",
+      "updatedAt": "2026-12-13T09:53:00.491Z"
     }
   ],
   "budgets": [
@@ -199,6 +264,96 @@
     }
   ],
   "auditLogs": [
+    {
+      "logId": "SRV-MXLEGZ2O-925",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 105
+      },
+      "timestamp": "2026-12-13T05:25:23.472Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGXPS-964",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 106
+      },
+      "timestamp": "2026-12-13T05:25:21.712Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGWPT-149",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 107
+      },
+      "timestamp": "2026-12-13T05:25:20.417Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGVKH-540",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 103
+      },
+      "timestamp": "2026-12-13T05:25:18.929Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGUQ9-158",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 102
+      },
+      "timestamp": "2026-12-13T05:25:17.841Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGTPS-183",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 104
+      },
+      "timestamp": "2026-12-13T05:25:16.529Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGSM1-248",
+      "action": "EXPENSE_DELETED",
+      "details": {
+        "expense_id": 101
+      },
+      "timestamp": "2026-12-13T05:25:15.097Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGQHN-488",
+      "action": "INCOME_DELETED",
+      "details": {
+        "income_id": 201
+      },
+      "timestamp": "2026-12-13T05:25:12.347Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGPFL-916",
+      "action": "INCOME_DELETED",
+      "details": {
+        "income_id": 203
+      },
+      "timestamp": "2026-12-13T05:25:10.977Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXLEGO6J-30",
+      "action": "INCOME_DELETED",
+      "details": {
+        "income_id": 202
+      },
+      "timestamp": "2026-12-13T05:25:09.355Z",
+      "syncStatus": "synced"
+    },
     {
       "logId": "SRV-MUW7R9C0-739",
       "action": "INCOME_DELETED",
@@ -641,7 +796,7 @@
   ],
   "metadata": {
     "version": "2.0.0",
-    "lastUpdated": "2026-10-24T09:49:29.655Z",
+    "lastUpdated": "2026-12-13T09:53:00.491Z",
     "currencySymbol": "₱"
   }
 }
