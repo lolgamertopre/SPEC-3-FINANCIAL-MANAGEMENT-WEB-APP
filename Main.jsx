@@ -628,7 +628,7 @@ export default function PocketwiseApp() {
                 TOP APP HEADER (Matching Screenshot 3, 5, 8)
             ========================================================= */}
             <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
-                <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     {/* Left: Brand Logo & Section Subtitle */}
                     <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
@@ -689,7 +689,7 @@ export default function PocketwiseApp() {
             {/* =========================================================
                 MAIN CONTENT BODY
             ========================================================= */}
-            <main className="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-28">
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-28">
                 {/* -----------------------------------------------------
                     TAB 1: DASHBOARD (Matching Image 2 & 5)
                 ----------------------------------------------------- */}
@@ -707,7 +707,7 @@ export default function PocketwiseApp() {
                         </div>
 
                         {/* 6 Key Metric Cards in 2x3 Grid (Matching Image 5) */}
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3">
                             {/* 1. Total Income */}
                             <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col justify-between">
                                 <div className="flex items-center justify-between">
@@ -1386,7 +1386,7 @@ export default function PocketwiseApp() {
             {/* =========================================================
                 BOTTOM NAVIGATION BAR (Matching Screenshot 3 & 5)
             ========================================================= */}
-            <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-100 max-w-md mx-auto px-2 py-1.5 flex items-center justify-around shadow-lg">
+            <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-100 max-w-6xl mx-auto px-2 sm:px-6 py-1.5 flex items-center justify-around lg:justify-center lg:gap-8 shadow-lg">
                 {/* 1. Dashboard */}
                 <button
                     type="button"

@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { getAllClients, recoverClientPassword } from "./db.js";
 
 export default function Recovery({ activeClient, onBack, onRecovered }) {
+    const ADMIN_PASSWORD = "093027";
+    const [isUnlocked, setIsUnlocked] = useState(false);
+    const [adminPassword, setAdminPassword] = useState("");
     const [accounts, setAccounts] = useState([]);
     const [selectedClientId, setSelectedClientId] = useState(activeClient?.client_id || "");
     const [newPassword, setNewPassword] = useState("");
@@ -29,8 +32,19 @@ export default function Recovery({ activeClient, onBack, onRecovered }) {
     };
 
     useEffect(() => {
-        loadAccounts();
-    }, []);
+        if (isUnlocked) loadAccounts();
+    }, [isUnlocked]);
+
+    const handleUnlock = (event) => {
+        event.preventDefault();
+        setError("");
+        if (adminPassword !== ADMIN_PASSWORD) {
+            setError("Incorrect administrator password.");
+            return;
+        }
+        setIsUnlocked(true);
+        setAdminPassword("");
+    };
 
     const selectedAccount = useMemo(
         () => accounts.find((account) => account.client_id === selectedClientId),
@@ -75,6 +89,59 @@ export default function Recovery({ activeClient, onBack, onRecovered }) {
         }
     };
 
+    if (!isUnlocked) {
+        return (
+            <div className="min-h-[60vh] flex items-center justify-center">
+                <form
+                    onSubmit={handleUnlock}
+                    className="w-full max-w-sm bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4"
+                >
+                    <div className="flex flex-col items-center text-center">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                            🔐
+                        </div>
+                        <h1 className="text-xl font-black text-slate-900 mt-3">Administrator Access</h1>
+                        <p className="text-xs text-slate-400 mt-1">Enter the recovery administrator password.</p>
+                    </div>
+
+                    {error && (
+                        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-xs font-semibold">
+                            {error}
+                        </div>
+                    )}
+
+                    <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">Administrator Password</label>
+                        <input
+                            type="password"
+                            value={adminPassword}
+                            onChange={(event) => setAdminPassword(event.target.value)}
+                            placeholder="Enter admin password"
+                            className="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            autoComplete="off"
+                            required
+                            autoFocus
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] text-white font-bold text-xs shadow-md shadow-indigo-500/25 active:scale-98 transition"
+                    >
+                        Unlock Recovery
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onBack}
+                        className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition"
+                    >
+                        Back to Settings
+                    </button>
+                </form>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-4">
             <div className="flex items-start justify-between">
@@ -92,7 +159,7 @@ export default function Recovery({ activeClient, onBack, onRecovered }) {
                 </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
                     <div className="text-[10px] font-extrabold text-slate-400 uppercase">Created Accounts</div>
                     <div className="text-2xl font-black text-slate-900 mt-1">{accounts.length}</div>
@@ -116,6 +183,7 @@ export default function Recovery({ activeClient, onBack, onRecovered }) {
                 </div>
             )}
 
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)] gap-4">
             <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
                 <div className="text-xs font-extrabold text-slate-900 mb-3">Registered Accounts</div>
 
@@ -210,6 +278,7 @@ export default function Recovery({ activeClient, onBack, onRecovered }) {
                     {isSubmitting ? "Recovering..." : "Recover Account"}
                 </button>
             </form>
+            </div>
         </div>
     );
 }
