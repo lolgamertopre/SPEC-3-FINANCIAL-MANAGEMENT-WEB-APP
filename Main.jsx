@@ -20,6 +20,7 @@ import {
     setCategoryBudget,
     getClient,
     updateClientProfile,
+    setMonthlySavings,
     verifyClientLogin,
     resetClientPassword,
     resetDatabaseToDemo,
@@ -156,6 +157,16 @@ export default function PocketwiseApp() {
 
     // Budget Edit Form
     const [formBudgetAmount, setFormBudgetAmount] = useState("");
+    const [formSavingsAmount, setFormSavingsAmount] = useState("");
+    const [formSavingsTarget, setFormSavingsTarget] = useState("");
+
+    useEffect(() => {
+        setFormSavingsTarget(String(Number(client?.monthlyTargetSavings) || 0));
+        const amount = savingsList
+            .filter((item) => !item.isDeleted)
+            .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+        setFormSavingsAmount(String(amount));
+    }, [client?.client_id, client?.monthlyTargetSavings, savingsList]);
 
     // -------------------------------------------------------------
     // Data Loading & Refresh
@@ -257,8 +268,8 @@ export default function PocketwiseApp() {
         const dailySpend = currentDay > 0 ? totalCompletedExpenses / currentDay : 0;
 
         // Savings Target & Goal Progress (Default Target: ₱5,000)
-        const savingsTarget = client?.monthlyTargetSavings || 5000;
-        const savingsPercent = Math.min(100, Math.round((totalSavings / savingsTarget) * 100));
+        const savingsTarget = Number(client?.monthlyTargetSavings) || 0;
+        const savingsPercent = savingsTarget > 0 ? Math.min(100, Math.round((totalSavings / savingsTarget) * 100)) : 0;
         const savingsToGo = Math.max(0, savingsTarget - totalSavings);
 
         // Category Breakdown
@@ -1252,6 +1263,54 @@ export default function PocketwiseApp() {
                                     <span className="font-bold text-emerald-600">Active (SRS 1.2)</span>
                                 </div>
                             </div>
+                        </div>
+
+                        {/* Personal Savings Setup */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-1">Personal Savings Setup</div>
+                            <p className="text-[11px] text-slate-400 mb-3">Set your savings amount and monthly savings goal.</p>
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Savings Amount</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={formSavingsAmount}
+                                        onChange={(event) => setFormSavingsAmount(event.target.value)}
+                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Savings Goal</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={formSavingsTarget}
+                                        onChange={(event) => setFormSavingsTarget(event.target.value)}
+                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const savingsAmount = Math.max(0, Number(formSavingsAmount) || 0);
+                                    const savingsTarget = Math.max(0, Number(formSavingsTarget) || 0);
+                                    await setMonthlySavings(client?.client_id || "client_1", savingsAmount, selectedMonth);
+                                    const updatedClient = await updateClientProfile({
+                                        client_id: client?.client_id || "client_1",
+                                        monthlyTargetSavings: savingsTarget,
+                                    });
+                                    setClient(updatedClient);
+                                    localStorage.setItem("pocketwise_active_user", JSON.stringify(updatedClient));
+                                    await refreshAllData();
+                                }}
+                                className="mt-3 w-full py-2.5 rounded-xl bg-[#6366F1] text-white font-bold text-xs hover:bg-[#4F46E5] transition"
+                            >
+                                Save Savings Setup
+                            </button>
                         </div>
 
                         {/* Budget Management (SRS 2.2.7) */}

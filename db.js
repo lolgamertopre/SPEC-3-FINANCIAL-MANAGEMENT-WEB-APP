@@ -548,6 +548,24 @@ export async function addSavings(entry) {
     return item;
 }
 
+export async function setMonthlySavings(ownerId, amount, month) {
+    await ensureDbOpen();
+    const m = month || new Date().toISOString().slice(0, 7);
+    const item = {
+        savings_id: `savings_${ownerId}_${m}`,
+        owner_id: ownerId,
+        amount: Math.max(0, Number(amount) || 0),
+        date: new Date(`${m}-01T12:00:00`).toISOString(),
+        description: 'Monthly savings amount',
+        isDeleted: 0,
+        syncStatus: 'pending',
+    };
+    await db.savings.put(item);
+    await logServerAudit('SAVINGS_UPDATED', item);
+    triggerBackgroundSync();
+    return item;
+}
+
 export async function updateSavings(savings_id, updates) {
     const existing = await db.savings.get(savings_id);
     if (!existing) return null;
@@ -587,12 +605,11 @@ export async function getBudgets(month, clientId = 'client_1') {
         .filter((budget) => budget.month === m && (budget.client_id || 'client_1') === clientId)
         .toArray();
     if (list.length === 0) {
-        // Return default budgets
         return SRS_CATEGORIES.map((c) => ({
             budget_id: `budget_${clientId}_${c.category_id}_${m}`,
             client_id: clientId,
             category_id: c.category_id,
-            budget_amount: c.defaultBudget,
+            budget_amount: 0,
             month: m,
         }));
     }
@@ -671,7 +688,7 @@ export async function recoverClientPassword(clientId, newPassword) {
     return { success: true, client: updated };
 }
 
-export async function registerClient({ name, username, email, password }) {
+export async function registerClient({ name, username, email, password, monthlyTargetSavings = 0, monthlyBudget = 0 }) {
     await ensureDbOpen();
     const cleanUser = (username || '').trim().toLowerCase();
     const cleanEmail = (email || '').trim().toLowerCase();
@@ -701,10 +718,27 @@ export async function registerClient({ name, username, email, password }) {
         username: username.trim(),
         email: (email || '').trim(),
         password: password,
+        monthlyTargetSavings: Math.max(0, Number(monthlyTargetSavings) || 0),
+        monthlyBudget: Math.max(0, Number(monthlyBudget) || 0),
         createdAt: new Date().toISOString(),
     };
 
     await db.clients.put(newClient);
+    if (Number(monthlyBudget) > 0) {
+        const month = new Date().toISOString().slice(0, 7);
+        const perCategory = Math.floor((Number(monthlyBudget) || 0) / SRS_CATEGORIES.length);
+        await db.budgets.bulkPut(
+            SRS_CATEGORIES.map((category, index) => ({
+                budget_id: `budget_${newClientId}_${category.category_id}_${month}`,
+                client_id: newClientId,
+                category_id: category.category_id,
+                budget_amount: index === SRS_CATEGORIES.length - 1
+                    ? (Number(monthlyBudget) || 0) - (perCategory * (SRS_CATEGORIES.length - 1))
+                    : perCategory,
+                month,
+            }))
+        );
+    }
     await logServerAudit('CLIENT_REGISTERED', { client_id: newClientId, username: newClient.username });
     return { success: true, client: newClient };
 }
