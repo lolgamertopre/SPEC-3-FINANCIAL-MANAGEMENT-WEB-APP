@@ -696,6 +696,9 @@ export async function registerClient({ name, username, email, password, monthlyT
     if (!cleanUser) {
         return { success: false, message: 'Username is required.' };
     }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { success: false, message: 'A valid email address is required for account recovery.' };
+    }
     if (!password || password.length < 4) {
         return { success: false, message: 'Password must be at least 4 characters long.' };
     }
@@ -797,15 +800,7 @@ export async function resetClientPassword(username, newPassword) {
         return { success: true, client: updated };
     }
 
-    // Fallback if not yet in database
-    const updated = {
-        client_id: 'client_1',
-        name: username || 'Sherwin Banquil',
-        username: (username || '').trim() || 'sherwin',
-        password: newPassword,
-    };
-    await db.clients.put(updated);
-    return { success: true, client: updated };
+    return { success: false, message: 'The account could not be found.' };
 }
 
 export async function requestPasswordResetPin(username, email) {
@@ -814,30 +809,18 @@ export async function requestPasswordResetPin(username, email) {
     const cleanEmail = (email || '').trim().toLowerCase();
 
     if (!cleanUser && !cleanEmail) {
-        return { success: false, message: 'Please provide your username or Gmail.' };
+        return { success: false, message: 'Please provide your username or email address.' };
     }
 
     const allClients = await db.clients.toArray();
-    let client = allClients.find((c) => {
+    const client = allClients.find((c) => {
         const u = (c.username || '').trim().toLowerCase();
         const e = (c.email || '').trim().toLowerCase();
         if (cleanUser && cleanEmail) {
-            return u === cleanUser || e === cleanEmail;
+            return u === cleanUser && e === cleanEmail;
         }
         return (cleanUser && u === cleanUser) || (cleanEmail && e === cleanEmail);
     });
-
-    // Default account fallback
-    if (!client && (cleanUser === 'sherwin' || cleanEmail === 'kasherwinbanquil@gmail.com')) {
-        client = {
-            client_id: 'client_1',
-            name: 'Sherwin Banquil',
-            username: 'sherwin',
-            email: 'kasherwinbanquil@gmail.com',
-            password: 'password123',
-        };
-        await db.clients.put(client);
-    }
 
     if (!client) {
         return {
@@ -846,7 +829,13 @@ export async function requestPasswordResetPin(username, email) {
         };
     }
 
-    const targetEmail = client.email || cleanEmail || 'kasherwinbanquil@gmail.com';
+    const targetEmail = (client.email || '').trim().toLowerCase();
+    if (!targetEmail) {
+        return {
+            success: false,
+            message: 'This account has no recovery email. Sign in and add an email address before resetting your password.',
+        };
+    }
 
     try {
         const response = await fetch('/api/auth/password-reset/request', {
@@ -939,6 +928,9 @@ export async function verifyPinAndResetPassword({ pin, newPassword }) {
     }
 
     const res = await resetClientPassword(resetSession.username, newPassword);
+    if (!res.success) {
+        return res;
+    }
     try {
         sessionStorage.removeItem('pocketwise_reset_session');
     } catch {}

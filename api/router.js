@@ -374,6 +374,7 @@ export async function handleApiRequest(req, res) {
                 return sendJson(res, 400, { success: false, message: 'Invalid verification PIN.' });
             }
 
+            passwordResetCodes.delete(email);
             return sendJson(res, 200, {
                 success: true,
                 message: 'PIN verified.',

@@ -117,13 +117,14 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                 )}
 
                 {/* Registration Form */}
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+                <form onSubmit={handleSubmit} autoComplete="off" className="mt-5 space-y-3">
                     {/* Full Name */}
                     <div>
                         <label className="text-xs font-bold text-slate-700 block mb-1">Full Name</label>
                         <input
                             type="text"
                             placeholder="e.g. John Louie Canillas"
+                            autoComplete="off"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -138,6 +139,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                         <input
                             type="text"
                             placeholder="Choose a username"
+                            autoComplete="off"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -147,13 +149,17 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
 
                     {/* Email */}
                     <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">Email address</label>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">
+                            Email address <span className="text-rose-500">*</span>
+                        </label>
                         <input
                             type="email"
-                            placeholder="e.g. user@example.com"
+                            placeholder="Enter your email address"
+                            autoComplete="off"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            required
                         />
                     </div>
 
@@ -166,6 +172,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                             <input
                                 type={showPassword ? "text" : "password"}
                                 placeholder="Create a password (min. 4 chars)"
+                                autoComplete="new-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -190,6 +197,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                         <input
                             type={showPassword ? "text" : "password"}
                             placeholder="Re-enter password"
+                            autoComplete="new-password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"

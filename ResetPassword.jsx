@@ -7,7 +7,7 @@ export default function ResetPassword({ onBackToLogin }) {
 
     // Step 1 Form Data
     const [username, setUsername] = useState("");
-    const [email, setEmail] = useState("kasherwinbanquil@gmail.com");
+    const [email, setEmail] = useState("");
 
     // Step 2 Form Data
     const [pin, setPin] = useState("");
@@ -18,7 +18,6 @@ export default function ResetPassword({ onBackToLogin }) {
     // Status feedback
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
-    const [targetEmail, setTargetEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     // Handle requesting the PIN
@@ -39,8 +38,7 @@ export default function ResetPassword({ onBackToLogin }) {
         try {
             const res = await requestPasswordResetPin(cleanUser, cleanEmail);
             if (res.success) {
-                setTargetEmail(res.email);
-                setSuccessMessage(`A 6-digit verification PIN has been sent to ${res.email}!`);
+                setSuccessMessage("A 6-digit verification PIN has been sent to your registered email.");
                 setStep(2);
             } else {
                 setError(res.message || "Failed to find account. Please verify your details.");
@@ -126,8 +124,8 @@ export default function ResetPassword({ onBackToLogin }) {
                     </h2>
                     <p className="text-xs text-slate-400 mt-1">
                         {step === 1
-                            ? "Enter your account username and Gmail to receive a PIN"
-                            : `Check your Gmail for the 6-digit verification code`}
+                            ? "Enter your account username and email to receive a PIN"
+                            : "Check your registered email for the 6-digit verification code"}
                     </p>
                 </div>
 
@@ -145,15 +143,16 @@ export default function ResetPassword({ onBackToLogin }) {
                 )}
 
                 {/* =========================================================
-                    STEP 1: USERNAME & GMAIL VERIFICATION
+                    STEP 1: USERNAME & EMAIL VERIFICATION
                 ========================================================= */}
                 {step === 1 && (
-                    <form onSubmit={handleRequestPin} className="mt-5 space-y-3.5">
+                    <form onSubmit={handleRequestPin} autoComplete="off" className="mt-5 space-y-3.5">
                         <div>
                             <label className="text-xs font-bold text-slate-700 block mb-1">Username</label>
                             <input
                                 type="text"
                                 placeholder="Enter your username (e.g. sherwin)"
+                                autoComplete="off"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -162,10 +161,11 @@ export default function ResetPassword({ onBackToLogin }) {
                         </div>
 
                         <div>
-                            <label className="text-xs font-bold text-slate-700 block mb-1">Gmail Address</label>
+                            <label className="text-xs font-bold text-slate-700 block mb-1">Email address</label>
                             <input
                                 type="email"
-                                placeholder="e.g. kasherwinbanquil@gmail.com"
+                                placeholder="Enter the email on your account"
+                                autoComplete="off"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -191,7 +191,7 @@ export default function ResetPassword({ onBackToLogin }) {
                         <div>
                             <div className="flex items-center justify-between mb-1">
                                 <label className="text-xs font-bold text-slate-700">6-Digit PIN</label>
-                                <span className="text-[10px] text-slate-400">Sent to {targetEmail}</span>
+                                <span className="text-[10px] text-slate-400">Sent to your registered email</span>
                             </div>
                             <input
                                 type="text"

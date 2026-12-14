@@ -152,6 +152,7 @@ export default function PocketwiseApp() {
     // Auth Form State
     const [loginUsername, setLoginUsername] = useState("");
     const [loginPassword, setLoginPassword] = useState("");
+    const [loginPasswordFocused, setLoginPasswordFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [loginError, setLoginError] = useState("");
 
@@ -564,12 +565,13 @@ export default function PocketwiseApp() {
                         </div>
                     )}
 
-                    <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+                    <form onSubmit={handleLogin} autoComplete="off" className="mt-5 space-y-3.5">
                         <div>
                             <label className="text-xs font-bold text-slate-700 block mb-1">Username</label>
                             <input
                                 type="text"
                                 placeholder="Enter your username"
+                                autoComplete="off"
                                 value={loginUsername}
                                 onChange={(e) => setLoginUsername(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -583,6 +585,9 @@ export default function PocketwiseApp() {
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     placeholder="Enter your password"
+                                    autoComplete="off"
+                                    readOnly={!loginPasswordFocused}
+                                    onFocus={() => setLoginPasswordFocused(true)}
                                     value={loginPassword}
                                     onChange={(e) => setLoginPassword(e.target.value)}
                                     className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"

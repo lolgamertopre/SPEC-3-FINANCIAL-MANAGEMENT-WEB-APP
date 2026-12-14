@@ -68,6 +68,19 @@ npm run dev
 ```
 Open your browser at `http://localhost:5173/`.
 
+### Email Verification PINs
+Password reset PINs are sent to the email address saved on the user's account. To enable delivery during local development:
+
+1. Enable 2-Step Verification on the Gmail account that will send the messages and create a Google App Password (do not use the regular Gmail password).
+2. Create a `.env` file in the project root with:
+   ```env
+   GMAIL_USER=your-sender@gmail.com
+   GMAIL_APP_PASSWORD=your-16-character-app-password
+   ```
+3. Restart `npm run dev`.
+
+For deployment, configure `GMAIL_USER` and `GMAIL_APP_PASSWORD` as server-side environment variables in the hosting provider. Never put these credentials in frontend variables or commit `.env`.
+
 ### 3. Build for Production
 ```bash
 npm run build
