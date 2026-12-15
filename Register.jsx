@@ -212,7 +212,8 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                placeholder="₱0.00"
+                                placeholder="e.g. 5000"
+                                autoComplete="off"
                                 value={monthlySavingsGoal}
                                 onChange={(e) => setMonthlySavingsGoal(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -224,11 +225,13 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                placeholder="₱0.00"
+                                placeholder="e.g. 10000"
+                                autoComplete="off"
                                 value={monthlyBudget}
                                 onChange={(e) => setMonthlyBudget(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
+                            <p className="text-[10px] text-slate-400 mt-1">Example only; leave blank to start without a limit.</p>
                         </div>
                     </div>
 

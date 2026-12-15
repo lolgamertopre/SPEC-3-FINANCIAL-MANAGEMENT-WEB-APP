@@ -1205,7 +1205,7 @@ export default function PocketwiseApp() {
                                 {SRS_CATEGORIES.map((cat) => {
                                     const spent = metrics.categorySpending[cat.category_id] || 0;
                                     const budgetObj = budgetsList.find((b) => b.category_id === cat.category_id);
-                                    const budgetLimit = budgetObj ? Number(budgetObj.budget_amount) : cat.defaultBudget;
+                                    const budgetLimit = Number(budgetObj?.budget_amount) || 0;
                                     const pct = budgetLimit > 0 ? Math.min(100, Math.round((spent / budgetLimit) * 100)) : 0;
                                     const remaining = budgetLimit - spent;
 
@@ -1337,7 +1337,7 @@ export default function PocketwiseApp() {
                             <div className="space-y-2">
                                 {SRS_CATEGORIES.map((cat) => {
                                     const budgetObj = budgetsList.find((b) => b.category_id === cat.category_id);
-                                    const budgetLimit = budgetObj ? Number(budgetObj.budget_amount) : cat.defaultBudget;
+                                    const budgetLimit = Number(budgetObj?.budget_amount) || 0;
                                     return (
                                         <div
                                             key={cat.category_id}
