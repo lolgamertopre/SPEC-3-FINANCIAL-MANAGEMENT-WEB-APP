@@ -81,7 +81,17 @@ export default function PocketwiseApp() {
         }
     });
     const [authView, setAuthView] = useState("login"); // 'login' | 'reset' | 'register'
-    const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings' | 'recovery'
+    const [activeTab, setActiveTab] = useState(() => {
+        try {
+            const savedTab = localStorage.getItem("pocketwise_active_tab");
+            const validTabs = ["home", "income", "expenses", "reports", "settings", "recovery"];
+            return localStorage.getItem("pocketwise_is_logged_in") === "true" && validTabs.includes(savedTab)
+                ? savedTab
+                : "home";
+        } catch {
+            return "home";
+        }
+    }); // 'home' | 'income' | 'expenses' | 'reports' | 'settings' | 'recovery'
 
     // PWA Install Prompt State
     const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -168,6 +178,15 @@ export default function PocketwiseApp() {
             .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
         setFormSavingsAmount(String(amount));
     }, [client?.client_id, client?.monthlyTargetSavings, savingsList]);
+
+    useEffect(() => {
+        if (!isLoggedIn) return;
+        try {
+            localStorage.setItem("pocketwise_active_tab", activeTab);
+        } catch (err) {
+            console.error("Failed to save active tab:", err);
+        }
+    }, [activeTab, isLoggedIn]);
 
     // -------------------------------------------------------------
     // Data Loading & Refresh
@@ -361,11 +380,13 @@ export default function PocketwiseApp() {
         try {
             localStorage.removeItem("pocketwise_active_user");
             localStorage.removeItem("pocketwise_is_logged_in");
+            localStorage.removeItem("pocketwise_active_tab");
         } catch (err) {
             console.error("Storage error:", err);
         }
         setClient(null);
         setIsLoggedIn(false);
+        setActiveTab("home");
         setAuthView("login");
     };
 
