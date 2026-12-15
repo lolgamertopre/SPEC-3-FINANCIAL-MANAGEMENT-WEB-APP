@@ -265,6 +265,26 @@
   ],
   "auditLogs": [
     {
+      "logId": "SRV-MXO41LOF-637",
+      "action": "CLIENT_REGISTERED",
+      "details": {
+        "client_id": "client_1797303408632",
+        "username": "larrybanquil"
+      },
+      "timestamp": "2026-12-15T02:56:48.639Z",
+      "syncStatus": "synced"
+    },
+    {
+      "logId": "SRV-MXO3DSQJ-30",
+      "action": "CLIENT_REGISTERED",
+      "details": {
+        "client_id": "client_1797302298028",
+        "username": "carlogonzaga"
+      },
+      "timestamp": "2026-12-15T02:38:18.043Z",
+      "syncStatus": "synced"
+    },
+    {
       "logId": "SRV-MXO0N57S-540",
       "action": "CLIENT_REGISTERED",
       "details": {
@@ -836,7 +856,7 @@
   ],
   "metadata": {
     "version": "2.0.0",
-    "lastUpdated": "2026-12-15T01:50:00.684Z",
+    "lastUpdated": "2026-12-15T04:07:36.734Z",
     "currencySymbol": "₱"
   }
 }
