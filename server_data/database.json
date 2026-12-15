@@ -121,7 +121,7 @@
       "client_id": "client_1",
       "category_id": "bills",
       "name": "Electric bill",
-      "amount": ,
+      "amount": 2450,
       "date": "2026-12-04T02:00:00.000Z",
       "description": "Meralco electricity bill payment",
       "status": "Completed",

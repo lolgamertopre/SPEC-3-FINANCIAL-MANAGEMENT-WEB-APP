@@ -187,10 +187,8 @@ class ServerStore {
                 const raw = fs.readFileSync(filePath, 'utf8');
                 this.cache = JSON.parse(raw);
             } catch (err) {
-                console.error('Failed to parse database.json, reinitializing defaults:', err);
-                const defaults = getDefaultData();
-                this.write(defaults);
-                this.cache = defaults;
+                console.error('Failed to read or parse database.json; preserving existing file:', err);
+                throw new Error(`Failed to initialize database.json without overwriting existing data: ${err.message}`);
             }
         }
     }

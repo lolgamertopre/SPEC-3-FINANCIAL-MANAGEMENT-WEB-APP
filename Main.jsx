@@ -214,6 +214,17 @@ export default function PocketwiseApp() {
     useEffect(() => {
         let isMounted = true;
 
+        if (!isLoggedIn || !client?.client_id) {
+            setExpensesList([]);
+            setIncomesList([]);
+            setSavingsList([]);
+            setBudgetsList([]);
+            setLoading(false);
+            return () => {
+                isMounted = false;
+            };
+        }
+
         (async () => {
             try {
                 await refreshAllData();
@@ -227,7 +238,7 @@ export default function PocketwiseApp() {
         return () => {
             isMounted = false;
         };
-    }, [selectedMonth]);
+    }, [selectedMonth, isLoggedIn, client?.client_id]);
 
     // -------------------------------------------------------------
     // Financial Metrics Calculations (SRS 2.2.8, 2.2.9, 2.2.11)
