@@ -600,7 +600,45 @@ export async function deleteSavings(savings_id) {
 // CRUD OPERATIONS: BUDGETS (SRS 2.2.7, 2.2.8, 2.5)
 // ==========================================
 export async function getBudgets(month, clientId = 'client_1') {
+    await ensureDbOpen();
     const m = month || new Date().toISOString().slice(0, 7);
+    const client = await db.clients.get(clientId);
+    if (client && client.signupBudgetVersion !== 1 && Number(client.monthlyBudget) > 0 && client.createdAt) {
+        const signupMonth = client.createdAt.slice(0, 7);
+        const signupBudgets = await db.budgets
+            .filter((budget) => budget.client_id === clientId && budget.month === signupMonth)
+            .toArray();
+        const total = Number(client.monthlyBudget);
+        const perCategory = Math.floor(total / SRS_CATEGORIES.length);
+        const matchesSignupSplit = (budgets) => budgets.length === SRS_CATEGORIES.length
+            && SRS_CATEGORIES.every((category, index) => {
+                const budget = budgets.find((entry) => entry.category_id === category.category_id);
+                const expectedAmount = index === SRS_CATEGORIES.length - 1
+                    ? total - (perCategory * (SRS_CATEGORIES.length - 1))
+                    : perCategory;
+                return budget
+                    && budget.budget_id === `budget_${clientId}_${category.category_id}_${signupMonth}`
+                    && Number(budget.budget_amount) === expectedAmount;
+            });
+
+        if (matchesSignupSplit(signupBudgets)) {
+            await db.transaction('rw', db.clients, db.budgets, async () => {
+                const currentClient = await db.clients.get(clientId);
+                const currentBudgets = await db.budgets
+                    .filter((budget) => budget.client_id === clientId && budget.month === signupMonth)
+                    .toArray();
+                if (
+                    !currentClient
+                    || currentClient.signupBudgetVersion === 1
+                    || Number(currentClient.monthlyBudget) !== total
+                    || !matchesSignupSplit(currentBudgets)
+                ) return;
+                await db.budgets.bulkDelete(currentBudgets.map((budget) => budget.budget_id));
+                await db.clients.update(clientId, { monthlyBudget: 0, signupBudgetVersion: 1 });
+            });
+        }
+    }
+
     const list = await db.budgets
         .filter((budget) => budget.month === m && (budget.client_id || 'client_1') === clientId)
         .toArray();
@@ -723,6 +761,7 @@ export async function registerClient({ name, username, email, password, monthlyT
         password: password,
         monthlyTargetSavings: Math.max(0, Number(monthlyTargetSavings) || 0),
         monthlyBudget: Math.max(0, Number(monthlyBudget) || 0),
+        signupBudgetVersion: 1,
         createdAt: new Date().toISOString(),
     };
 

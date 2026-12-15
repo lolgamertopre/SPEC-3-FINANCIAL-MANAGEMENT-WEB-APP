@@ -9,6 +9,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [monthlySavingsGoal, setMonthlySavingsGoal] = useState("");
     const [monthlyBudget, setMonthlyBudget] = useState("");
+    const [monthlyBudgetFocused, setMonthlyBudgetFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
@@ -227,6 +228,8 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                                 step="0.01"
                                 placeholder="e.g. 10000"
                                 autoComplete="off"
+                                readOnly={!monthlyBudgetFocused}
+                                onFocus={() => setMonthlyBudgetFocused(true)}
                                 value={monthlyBudget}
                                 onChange={(e) => setMonthlyBudget(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
