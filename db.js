@@ -603,7 +603,7 @@ export async function getBudgets(month, clientId = 'client_1') {
     await ensureDbOpen();
     const m = month || new Date().toISOString().slice(0, 7);
     const client = await db.clients.get(clientId);
-    if (client && client.signupBudgetVersion !== 1 && Number(client.monthlyBudget) > 0 && client.createdAt) {
+    if (client && client.signupBudgetVersion !== 2 && Number(client.monthlyBudget) > 0 && client.createdAt) {
         const signupMonth = client.createdAt.slice(0, 7);
         const signupBudgets = await db.budgets
             .filter((budget) => budget.client_id === clientId && budget.month === signupMonth)
@@ -629,12 +629,12 @@ export async function getBudgets(month, clientId = 'client_1') {
                     .toArray();
                 if (
                     !currentClient
-                    || currentClient.signupBudgetVersion === 1
+                    || currentClient.signupBudgetVersion === 2
                     || Number(currentClient.monthlyBudget) !== total
                     || !matchesSignupSplit(currentBudgets)
                 ) return;
                 await db.budgets.bulkDelete(currentBudgets.map((budget) => budget.budget_id));
-                await db.clients.update(clientId, { monthlyBudget: 0, signupBudgetVersion: 1 });
+                await db.clients.update(clientId, { monthlyBudget: 0, signupBudgetVersion: 2 });
             });
         }
     }
@@ -761,7 +761,7 @@ export async function registerClient({ name, username, email, password, monthlyT
         password: password,
         monthlyTargetSavings: Math.max(0, Number(monthlyTargetSavings) || 0),
         monthlyBudget: Math.max(0, Number(monthlyBudget) || 0),
-        signupBudgetVersion: 1,
+        signupBudgetVersion: 2,
         createdAt: new Date().toISOString(),
     };
 

@@ -10,6 +10,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
     const [monthlySavingsGoal, setMonthlySavingsGoal] = useState("");
     const [monthlyBudget, setMonthlyBudget] = useState("");
     const [monthlyBudgetFocused, setMonthlyBudgetFocused] = useState(false);
+    const [applyMonthlyBudget, setApplyMonthlyBudget] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
@@ -57,7 +58,7 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                 email: trimmedEmail,
                 password,
                 monthlyTargetSavings: Number(monthlySavingsGoal) || 0,
-                monthlyBudget: Number(monthlyBudget) || 0,
+                monthlyBudget: applyMonthlyBudget ? Number(monthlyBudget) || 0 : 0,
             });
 
             if (res.success) {
@@ -234,7 +235,16 @@ export default function Register({ onBackToLogin, onRegisterSuccess }) {
                                 onChange={(e) => setMonthlyBudget(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
-                            <p className="text-[10px] text-slate-400 mt-1">Example only; leave blank to start without a limit.</p>
+                            <p className="text-[10px] text-slate-400 mt-1">Example only. Limits start at ₱0 unless you opt in below.</p>
+                            <label className="mt-2 flex items-start gap-2 text-[10px] leading-4 text-slate-500">
+                                <input
+                                    type="checkbox"
+                                    checked={applyMonthlyBudget}
+                                    onChange={(e) => setApplyMonthlyBudget(e.target.checked)}
+                                    className="mt-0.5 accent-indigo-600"
+                                />
+                                Apply this amount across categories at signup
+                            </label>
                         </div>
                     </div>
 
